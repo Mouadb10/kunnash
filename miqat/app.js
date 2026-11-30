@@ -481,6 +481,7 @@ function viewMore() {
     ${row('import', T('رجّع نسخة'), T('من ملف'))}
     ${row('install', T('ثبّت التطبيق'), T('فالتلفون ولا الحاسوب'))}
   </div>
+  ${(CFG.DONATE || {}).rib ? `<button class="card donate" data-act="donate"><span style="font-size:26px">🤲</span><span class="tx"><b>${T('ساند ميقات')}</b><small>${T('التطبيق بلا إشهار. إلا عجبك، تقدر تساهم باش يبقى و يتحسن.')}</small></span></button>` : ''}
   <p class="muted" style="text-align:center;margin-top:18px">${T('ميقات')} · v1</p>`;
 }
 
@@ -836,6 +837,11 @@ document.addEventListener('click', e => {
   if (a === 'theme') { choiceSheet(T('المظهر'), [['auto', T('تلقائي')], ['light', T('فاتح')], ['dark', T('غامق')]], 'settheme', settings().theme); return; }
   if (a === 'settheme') { setSettings({ theme: v }); applyTheme(); closeSheet(); render(); return; }
   if (a.startsWith('lk-')) { const k = a.slice(3), L = Object.assign({}, settings().link); L[k] = !L[k]; setSettings({ link: L }); render(); return; }
+  if (a === 'donate') { const D = CFG.DONATE || {}; const rib = String(D.rib).replace(/\s/g, '');
+    sheet(`<h3>🤲 ${T('ساند ميقات')}</h3><p class="muted">${T('جزاك الله خيرا. أي مبلغ كيعاون التطبيق يبقى مجاني و بلا إشهار.')}</p>
+      <div class="ribbox"><small>${esc(D.bank || 'CIH Bank')} · RIB</small><b dir="ltr">${esc(rib.replace(/(\d{3})(\d{3})(\d{16})(\d{2})/, '$1 $2 $3 $4'))}</b>${D.name ? `<small>${esc(D.name)}</small>` : ''}</div>
+      <button class="primary" data-act="copyrib">${T('نسخ الـ RIB')}</button>`); return; }
+  if (a === 'copyrib') { const rib = String((CFG.DONATE || {}).rib).replace(/\s/g, ''); (navigator.clipboard ? navigator.clipboard.writeText(rib) : Promise.reject()).then(() => toast(T('تنسخ ✓'))).catch(() => { const r = document.createRange(), el = document.querySelector('.ribbox b'); r.selectNodeContents(el); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast(T('ختار الرقم و نسخو')); }); return; }
   if (a === 'export') { exportData(); return; }
   if (a === 'import') { $('importFile').click(); return; }
   if (a === 'install') { installApp(); return; }

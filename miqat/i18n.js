@@ -99,3 +99,8 @@ Object.assign(window.MIQAT_I18N, {
 "فتح": ["فتح", "Open"], "الكنّاش": ["الكنّاش", "Kunnash"], "الديون · نفس حساب Google": ["الديون · نفس حساب Google", "Debts · same Google account"],
 "خاص الجدول ديال ميقات فـ Supabase": ["يلزم جدول ميقات في Supabase", "Miqat's table is missing in Supabase"], "الحفظ فالسحاب واقف حتى يتزاد الجدول. البيانات محفوظة فالتلفون.": ["المزامنة متوقفة حتى يُضاف الجدول. بياناتك محفوظة على الجهاز.", "Cloud sync is paused until the table exists. Your data is safe on this device."]
 });
+Object.assign(window.MIQAT_I18N, {
+"ساند ميقات": ["ادعم ميقات", "Support Miqat"], "التطبيق بلا إشهار. إلا عجبك، تقدر تساهم باش يبقى و يتحسن.": ["التطبيق بلا إعلانات. إن أعجبك يمكنك المساهمة ليستمر ويتحسن.", "No ads, ever. If you like it, you can chip in to keep it going."],
+"جزاك الله خيرا. أي مبلغ كيعاون التطبيق يبقى مجاني و بلا إشهار.": ["جزاك الله خيرًا. أي مبلغ يساعد على بقاء التطبيق مجانيًا وبلا إعلانات.", "JazakAllahu khayran. Any amount helps keep it free and ad-free."],
+"نسخ الـ RIB": ["نسخ الـ RIB", "Copy RIB"], "تنسخ ✓": ["تم النسخ ✓", "Copied ✓"], "ختار الرقم و نسخو": ["حدد الرقم وانسخه", "Select the number and copy it"]
+});
