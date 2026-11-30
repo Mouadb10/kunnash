@@ -193,3 +193,8 @@ a.ghost.wa{background:#E3F6EA;color:#13753A;border-color:#BFE6CC}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .langs{justify-content:center}
 .card .langs{justify-content:flex-start}
+
+/* no zoom: pinch and double-tap disabled, inputs >=16px so iOS never zooms on focus */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.search input,.field input,.field select,.field textarea,select.inline,.voice input{font-size:16px}
+.amount-in input{font-size:22px}

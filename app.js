@@ -1,6 +1,7 @@
 /* الكنّاش – debt tracker. Local-first: everything is saved on the phone right away,
    and synced to Supabase (linked to the user's Google account) when signed in. */
 (() => {
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 'use strict';
 
 // ---------- utils ----------
