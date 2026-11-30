@@ -679,6 +679,13 @@ if (sb) {
     }
     render();
   });
+  // show why a Google sign-in failed instead of silently returning to the gate
+  (function () {
+    const q = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+    const err = q.get('error_description') || q.get('error');
+    if (err) { setTimeout(() => toast('Google: ' + err.replace(/\+/g, ' ')), 600); history.replaceState(null, '', location.pathname); }
+    sb.auth.getSession().then(({ error }) => { if (error) setTimeout(() => toast('Google: ' + error.message), 600); });
+  })();
   window.addEventListener('online', () => sync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
 }

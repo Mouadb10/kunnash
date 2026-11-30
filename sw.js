@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION on every release so phones pick up the update.
 // User data is NOT stored here (it lives in localStorage + the cloud), so updates never touch it.
-const VERSION = 'kunnash-v3';
+const VERSION = 'kunnash-v4';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'i18n.js', 'config.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
