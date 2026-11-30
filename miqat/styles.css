@@ -284,3 +284,5 @@ textarea.inp{min-height:80px;resize:vertical}
 .fring b{font-size:38px;font-variant-numeric:tabular-nums}
 .focus-btns{display:grid;gap:8px;width:100%;margin-top:8px}
 .focus-btns .ghost{margin:0}
+.appic{width:34px;height:34px;border-radius:11px;color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+a.chip{text-decoration:none}

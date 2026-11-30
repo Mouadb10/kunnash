@@ -92,3 +92,10 @@ window.MIQAT_I18N = {
 "✨ تقدر تكتب: «قرآن 20د بعد الفجر لمدة 15د غدا»": ["✨ يمكنك كتابة: «قرآن 20د بعد الفجر لمدة 15د غدًا»", "✨ Try typing: “quran 20 min after fajr for 15m tomorrow”"],
 "5د قبل": ["5د قبل", "5m before"], "10د قبل": ["10د قبل", "10m before"], "15د قبل": ["15د قبل", "15m before"], "30د قبل": ["30د قبل", "30m before"]
 };
+Object.assign(window.MIQAT_I18N, {
+"كنقلب على Your Love...": ["جارٍ البحث عن Your Love...", "Looking for Your Love..."],
+"دخل بنفس الإيميل ديال Your Love و كيتربطو بوحدهم، بلا حتى كود.": ["سجّل الدخول بنفس بريد Your Love وسيرتبطان تلقائيًا، بدون رمز.", "Sign in with the same email as Your Love and they link automatically, no code needed."],
+"التطبيقات ديالي": ["تطبيقاتي", "My apps"], "مربوط ✓": ["مرتبط ✓", "Linked ✓"], "ماشي مربوط": ["غير مرتبط", "Not linked"], "كيتربط بوحدو ملي تدخل": ["يرتبط تلقائيًا عند الدخول", "Links automatically when you sign in"],
+"فتح": ["فتح", "Open"], "الكنّاش": ["الكنّاش", "Kunnash"], "الديون · نفس حساب Google": ["الديون · نفس حساب Google", "Debts · same Google account"],
+"خاص الجدول ديال ميقات فـ Supabase": ["يلزم جدول ميقات في Supabase", "Miqat's table is missing in Supabase"], "الحفظ فالسحاب واقف حتى يتزاد الجدول. البيانات محفوظة فالتلفون.": ["المزامنة متوقفة حتى يُضاف الجدول. بياناتك محفوظة على الجهاز.", "Cloud sync is paused until the table exists. Your data is safe on this device."]
+});

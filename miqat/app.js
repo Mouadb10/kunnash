@@ -231,9 +231,11 @@ async function loveTick(v) {
 }
 async function loadLove() {
   if (!sb || !S.user) return;
+  LOVE.loading = true;
   try {
     const { data: mem, error } = await sb.from('members').select('user_id,couple_id,name,gender');
-    if (error || !mem || !mem.length) { LOVE.ok = false; return; }
+    LOVE.loading = false;
+    if (error || !mem || !mem.length) { LOVE.ok = false; render(); return; }
     const mine = mem.find(m => m.user_id === S.user.id); if (!mine) { LOVE.ok = false; return; }
     LOVE.couple = mine.couple_id; LOVE.me = S.user.id; LOVE.members = mem.filter(m => m.couple_id === mine.couple_id);
     const since = new Date(Date.now() - 400 * 864e5).toISOString();
@@ -448,7 +450,14 @@ function viewMore() {
   <h4>♥ Your Love</h4>
   ${LOVE.ok ? `<div class="linkhero"><b>Your Love ⟷ ${T('ميقات')}</b><span style="font-size:13px">${T('مربوط مع {0}. الحوايج المشتركة كتبان فالنهار ديالك بوحدها.', esc((partner() || {}).name || ''))}</span></div>
     <div class="card" style="margin-top:10px;padding-block:2px">${lrow('tasks', T('الطلبات و المهام المقبولة'), T('فالساعة اللي محددة فـ Your Love'))}${lrow('pets', T('اعتناء القطط'), T('الماكلة، الما، الليتيير'))}${lrow('out', T('نهار الخرجة'), T('بعد العشاء'))}${lrow('sess', T('الجلسة الأسبوعية'), T('بعد المغرب'))}${lrow('occ', T('المناسبات'), T('طول النهار'))}</div>`
-    : `<div class="card muted">${S.user ? T('ما لقيتش حساب Your Love بهاد الإيميل. دخل بنفس حساب Google اللي فـ Your Love.') : T('دخل بنفس حساب Google ديال Your Love، و المهام المشتركة، القطط و الخرجات غادي يبانو فالنهار.')}</div>`}
+    : `<div class="card">${S.user ? `<div class="muted">${LOVE.loading ? T('كنقلب على Your Love...') : T('ما لقيتش حساب Your Love بهاد الإيميل. دخل بنفس حساب Google اللي فـ Your Love.')}</div>`
+      : `<div class="muted" style="margin-bottom:10px">${T('دخل بنفس الإيميل ديال Your Love و كيتربطو بوحدهم، بلا حتى كود.')}</div>${CLOUD ? `<button class="primary" data-act="signin">${T('الدخول بـ Google')}</button>` : ''}`}</div>`}
+  <h4>${T('التطبيقات ديالي')}</h4>
+  <div class="card" style="padding-block:2px">
+    <div class="setrow"><span class="appic" style="background:#C8102E">♥</span><div class="tx"><b>Your Love</b><small>${LOVE.ok ? T('مربوط ✓') : S.user ? T('ماشي مربوط') : T('كيتربط بوحدو ملي تدخل')}</small></div><a class="chip" href="https://mouadb10.github.io/New-one/" target="_blank" rel="noopener">${T('فتح')}</a></div>
+    <div class="setrow"><span class="appic" style="background:#0E6B66">د</span><div class="tx"><b>${T('الكنّاش')}</b><small>${T('الديون · نفس حساب Google')}</small></div><a class="chip" href="https://mouadb10.github.io/kunnash/" target="_blank" rel="noopener">${T('فتح')}</a></div>
+  </div>
+  ${S.dbMissing ? `<div class="card overdue" style="margin-top:12px"><b>${T('خاص الجدول ديال ميقات فـ Supabase')}</b><div class="muted">${T('الحفظ فالسحاب واقف حتى يتزاد الجدول. البيانات محفوظة فالتلفون.')}</div></div>` : ''}
   <h4>${T('أوقات الصلاة')}</h4>
   <div class="card" style="padding-block:2px">
     ${row('city', T('المدينة'), '', `<span class="val">${esc(isEN() ? (CITIES.find(c => c[0] === st.city) || [, st.city])[1] : T(st.city))}</span>`)}
@@ -931,7 +940,8 @@ async function sync() {
     for (;;) {
       let q = sb.from('planner_records').select('id,type,data,updated_at,deleted,server_ts').order('server_ts', { ascending: true }).range(from, from + 999);
       if (DB.meta.lastPull) q = q.gt('server_ts', DB.meta.lastPull);
-      const { data, error } = await q; if (error) throw error;
+      const { data, error } = await q; if (error) { if (/planner_records|42P01|PGRST20/.test((error.message || '') + error.code)) S.dbMissing = true; throw error; }
+      S.dbMissing = false;
       data.forEach(r => { const cur = DB.recs[r.id]; if (!cur || r.updated_at >= (cur.updated_at || 0)) { DB.recs[r.id] = Object.assign({}, r.data, { id: r.id, type: r.type, updated_at: r.updated_at, deleted: r.deleted }); delete DB.meta.dirty[r.id]; changed = true; } maxTs = r.server_ts; });
       if (data.length < 1000) break; from += 1000;
     }
