@@ -27,6 +27,7 @@ create trigger records_touch before insert or update on public.records
 for each row execute function public.records_touch();
 
 alter table public.records enable row level security;
+grant select, insert, update, delete on public.records to authenticated; -- newer Supabase projects don't grant this automatically
 
 drop policy if exists "own rows select" on public.records;
 drop policy if exists "own rows insert" on public.records;
