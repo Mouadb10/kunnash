@@ -523,7 +523,7 @@ document.addEventListener('visibilitychange', () => {
 
 // ---------- toast ----------
 let toastT;
-function toast(t) { clearTimeout(toastT); let el = document.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; toastT = setTimeout(() => el.remove(), 2800); }
+function toast(t, ms = 2800) { clearTimeout(toastT); let el = document.querySelector('.toast'); if (!el) { el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); } el.textContent = t; toastT = setTimeout(() => el.remove(), ms); }
 
 // ---------- export / import ----------
 function download(name, text, type) {
@@ -683,8 +683,8 @@ if (sb) {
   (function () {
     const q = new URLSearchParams(location.search + '&' + location.hash.slice(1));
     const err = q.get('error_description') || q.get('error');
-    if (err) { setTimeout(() => toast('Google: ' + err.replace(/\+/g, ' ')), 600); history.replaceState(null, '', location.pathname); }
-    sb.auth.getSession().then(({ error }) => { if (error) setTimeout(() => toast('Google: ' + error.message), 600); });
+    if (err) { setTimeout(() => toast('Google: ' + err.replace(/\+/g, ' '), 15000), 600); history.replaceState(null, '', location.pathname); }
+    sb.auth.getSession().then(({ error }) => { if (error) setTimeout(() => toast('Google: ' + error.message, 15000), 600); });
   })();
   window.addEventListener('online', () => sync());
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
