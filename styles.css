@@ -391,3 +391,8 @@ a.row{text-decoration:none;color:inherit}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .search input,.field input,.field select,.field textarea,select.inline,.voice input{font-size:16px}
 .amount-in input{font-size:22px}
+.lovebtn{color:#C8102E}
+.lovebox{background:#FDE7EB;color:#8E0C22;border-radius:16px;padding:10px 12px;font-size:13.5px;font-weight:700}
+.lovebanner{border:0;border-radius:18px;padding:12px 14px;text-align:start;font-weight:700;font-size:13.5px;background:linear-gradient(135deg,#FDE7EB,#FFF1F3);color:#8E0C22;box-shadow:var(--shadow)}
+:root[data-theme="dark"] .lovebox,:root[data-theme="dark"] .lovebanner{background:#3A1219;color:#FFB3C0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lovebox,:root:not([data-theme="light"]) .lovebanner{background:#3A1219;color:#FFB3C0}}

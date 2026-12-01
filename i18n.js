@@ -433,6 +433,18 @@ window.KUNNASH_I18N = {
   app_love: ['التطبيق ديالك أنت ومراتك', 'تطبيقك أنت وزوجتك', 'You and your wife'],
   linked: ['مربوط ✓', 'مرتبط ✓', 'Linked ✓'],
   open_app: ['حل', 'افتح', 'Open'],
+  from_kunnash: ['دين من الكنّاش', 'دين من الكنّاش', 'Debt from Kunnash'],
+  of_total: ['من {a}', 'من {a}', 'of {a}'],
+  love_ev: ['زاد دين ف الكنّاش', 'أضاف دينًا في الكنّاش', 'added a debt in Kunnash'],
+  love_link: ['هادي هي {n} ف Your Love (ربط الديون)', 'هذا هو {n} في Your Love (ربط الديون)', 'This is {n} in Your Love (link debts)'],
+  love_linked: ['مربوطة مع {n} ف Your Love: الديون كيبانو ف جوج تطبيقات', 'مرتبط مع {n} في Your Love: الديون تظهر في التطبيقين', 'Linked with {n} in Your Love: debts show in both apps'],
+  love_done: ['تربطات مع {n} ✓', 'تم الربط مع {n} ✓', 'Linked with {n} ✓'],
+  love_banner: ['ربط مع Your Love: حل الناس وختار {n} باش الديون ديالكم يبانو ف جوج', 'الربط مع Your Love: افتح الأشخاص واختر {n} لتظهر ديونكما في التطبيقين', 'Link with Your Love: open People and pick {n} so your debts show in both apps'],
+  etype: ['شنو هو؟', 'نوع الدين', 'What is it?'],
+  et_loan: ['💸 سلف (فلوس)', '💸 قرض (نقود)', '💸 Loan (money)'],
+  et_bought: ['🛍️ خلّص عليا / شرا ليا شي حاجة', '🛍️ دفع عني / اشترى لي شيئًا', '🛍️ Paid or bought something for me'],
+  et_bill: ['🧾 فاتورة مشتركة', '🧾 فاتورة مشتركة', '🧾 Shared bill'],
+  et_other: ['📌 حاجة أخرى', '📌 شيء آخر', '📌 Something else'],
   print_btn: ['طبع / حفظ PDF', 'طباعة / حفظ PDF', 'Print / save as PDF'],
   share_wa: ['صيفط ف واتساب', 'أرسل عبر واتساب', 'Send on WhatsApp']
 };

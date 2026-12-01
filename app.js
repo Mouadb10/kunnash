@@ -164,7 +164,7 @@ function debtRow(d, showPerson = true) {
   return `<button class="row" data-open="${d.id}">
    <div class="av ${d.kind === 'biz' ? 'biz' : ''}" style="${avStyle}">${esc(initial(p.name))}</div>
    <div class="mid"><div class="name">${esc(showPerson ? p.name : (d.note || t('debt')))}</div>
-    <div class="meta">${kindTag(d.kind)} <span class="pill ${st.k}">${st.t}</span>${d.prio === 'high' ? ` <span class="pill late">${t('p_high')}</span>` : ''}${d.riba ? ` <span class="tag riba">${t('riba_tag')}</span>` : ''} · ${esc(showPerson ? (d.note || fdate(d.date)) : fdate(d.date))}</div>
+    <div class="meta">${kindTag(d.kind)}${d.etype && d.etype !== 'loan' ? ` <span class="tag">${t('et_' + d.etype)}</span>` : ''} <span class="pill ${st.k}">${st.t}</span>${d.prio === 'high' ? ` <span class="pill late">${t('p_high')}</span>` : ''}${d.riba ? ` <span class="tag riba">${t('riba_tag')}</span>` : ''} · ${esc(showPerson ? (d.note || fdate(d.date)) : fdate(d.date))}</div>
     ${st.k !== 'paid' && paid(d) > 0 ? `<div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>` : ''}</div>
    <div class="amt ${d.dir}"><span class="num">${d.dir === 'in' ? '+' : '−'}${fmt(st.k === 'paid' ? d.amount : r)}</span><span class="cur">${d.cur}</span></div></button>`;
 }
@@ -203,6 +203,7 @@ function renderHome() {
    ${others.length ? `<div class="lbl">${t('other_cur')} ${others.map(([c, v]) => `<span class="num">${fmt(v.in - v.out)} ${c}</span>`).join('، ')}</div>` : ''}
   </section>
   ${allDebts().length === 0 ? `<div class="card" style="text-align:center"><h2>${t('empty_title')}</h2><div style="color:var(--muted);font-size:14px">${t('empty_p')}</div><button class="primary" id="add2">${t('add_first')}</button></div>` : `
+  ${LOVE.partner && !partnerPid() && people().length ? `<button class="lovebanner" data-tab="people">💞 ${t('love_banner', { n: esc(LOVE.partner.name) })}</button>` : ''}
   ${homeIslamic()}
   <div class="tools">${[['stats', 'stats'], ['plan', 't_plan'], ['budget', 't_budget'], ...(ISL() ? [['zakat', 't_zakat'], ['will', 't_will']] : [])].map(([id, k]) => { const [ic, ...rest] = t(k).split(' '); return `<button id="${id}"><span class="ti">${ic}</span><span>${rest.join(' ')}</span></button>`; }).join('')}</div>
   ${homeProgress()}
@@ -408,6 +409,7 @@ function openPerson(pid, confirmDel = false, editing = false) {
   <div class="list">${list.map(d => debtRow(d, false)).join('') || `<div class="empty">${t('no_debt')}</div>`}</div>
   <button class="primary" data-addfor="${pid}">${t('add_with', { n: esc(p.name) })}</button>
   ${list.length ? `<button class="ghost" data-stmt="${pid}">${t('stmt_btn')}</button>` : ''}
+  ${LOVE.partner ? (partnerPid() === pid ? `<div class="lovebox">💞 ${t('love_linked', { n: esc(LOVE.partner.name) })}</div>` : `<button class="ghost lovebtn" data-lovelink="${pid}">💞 ${t('love_link', { n: esc(LOVE.partner.name) })}</button>`) : ''}
   <div class="actions"><button class="ghost" data-editperson="${pid}">${t('edit')}</button><button class="ghost danger" data-delperson="${pid}">${t('delete')}</button></div>
   ${confirmDel ? `<div class="confirm"><span>${list.length ? t('del_person_n', { n: list.length }) : t('sure')}</span><button data-delpersonyes="${pid}">${t('yes_delete')}</button></div>` : ''}`);
 }
@@ -621,6 +623,7 @@ function openDetail(id, opts = {}) {
    <div class="kv"><span>${t('date')}</span><span>${fdate(d.date)}</span></div>
    <div class="kv"><span>${t('due')}</span><span>${d.due ? fdate(d.due) : t('no_due')}</span></div>
    ${d.note ? `<div class="kv"><span>${t('note')}</span><span style="text-align:end">${esc(d.note)}</span></div>` : ''}
+   ${d.etype && d.etype !== 'loan' ? `<div class="kv"><span>${t('etype')}</span><span>${t('et_' + d.etype)}</span></div>` : ''}
    ${d.prio && d.prio !== 'normal' ? `<div class="kv"><span>${t('prio')}</span><span>${t('p_' + d.prio)}</span></div>` : ''}
    ${d.inst > 0 ? `<div class="kv"><span>${t('inst_short')}</span><span>${t('inst_per', { a: `<span class="num">${fmt(d.inst)} ${d.cur}</span>`, n: Math.ceil(r / d.inst) })}</span></div>${nextPay(d) ? `<div class="kv"><span>${t('next_inst')}</span><span>${fdate(nextPay(d).date)}</span></div>` : ''}` : ''}
    ${d.riba ? `<div class="kv"><span>${t('riba_tag')}</span><span class="tag riba">⚠️ ${t('riba_tag')}</span></div>${ISL() ? `<div class="warnbox">${t('riba_warn')}</div>` : ''}` : ''}
@@ -731,6 +734,7 @@ function openAdd(pre = {}) {
   <div class="field"><label for="fph">${t('phone_opt')}</label><input id="fph" type="tel" placeholder="+212 6…" dir="ltr" value="${esc(pp ? pp.phone || '' : '')}"></div>
   <div class="grid2"><div class="field"><label for="fd">${t('date')}</label><input id="fd" type="date" value="${esc(v.date)}"></div>
    <div class="field"><label for="fu">${t('due_opt')}</label><input id="fu" type="date" value="${esc(v.due || '')}"></div></div>
+  <div class="field"><label for="fty">${t('etype')}</label><select id="fty">${['loan', 'bought', 'bill', 'other'].map(k => `<option value="${k}" ${(v.etype || 'loan') === k ? 'selected' : ''}>${t('et_' + k)}</option>`).join('')}</select></div>
   <div class="field"><label>${t('prio')}</label><div class="seg prio">${['high', 'normal', 'low'].map(k => `<button class="${k} ${pr === k ? 'on' : ''}" data-setprio="${k}">${t('p_' + k)}</button>`).join('')}</div></div>
   <div class="field"><label for="fi">${t('inst')}</label><input id="fi" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(v.inst || '')}"></div>
   <label class="check"><input type="checkbox" id="friba" ${v.riba ? 'checked' : ''}> ${t('riba_q')}</label>
@@ -862,6 +866,71 @@ if (cloudReady() && DB.meta.project !== CFG.SUPABASE_URL) {
   }
   DB.meta.project = CFG.SUPABASE_URL; save();
 }
+// ---------- Your Love link: debts with the partner show up in both apps ----------
+// Your Love keeps couple data in `items` (kind 'debt': {from: lender user id, amt, n, date, paid}); writes go through rpc save_items.
+const LOVE = { partner: null, me: null, checked: false };
+const partnerPid = () => { const id = DB.settings.partnerPid; return id && DB.people[id] && !DB.people[id].deleted ? id : null; };
+async function loveSync() {
+  if (!sb || !S.user || LOVE.busy) return;
+  LOVE.busy = true;
+  try {
+    const { data: mem, error } = await sb.from('members').select('user_id,name,gender');
+    if (error || !mem) return;
+    LOVE.me = mem.find(m => m.user_id === S.user.id) || null;
+    LOVE.partner = mem.find(m => m.user_id !== S.user.id) || null; LOVE.checked = true;
+    if (!LOVE.partner) return;
+    let pid = partnerPid();
+    if (!pid) { const p = findPersonByName(LOVE.partner.name); if (p) { DB.settings.partnerPid = p.id; touch('setting', DB.settings); pid = p.id; } }
+    const { data: items, error: e2 } = await sb.from('items').select('id,data,updated_at,deleted').eq('kind', 'debt');
+    if (e2) return;
+    const byYl = {}; allDebts().concat(Object.values(DB.debts).filter(d => d.deleted)).forEach(d => { if (d.ylId) byYl[d.ylId] = d; });
+    let changed = false;
+    // 1) Your Love → Kunnash
+    for (const it of items) {
+      const d = byYl[it.id], x = it.data || {};
+      if (!d) {
+        if (it.deleted || x.src === 'kunnash') continue;
+        if (!pid) { if (people().length) continue; const p = upsertPerson(LOVE.partner.name, ''); DB.settings.partnerPid = p.id; touch('setting', DB.settings); pid = p.id; }  // wait until the user picks who the partner is
+        const nd = { id: uuid(), personId: pid, dir: x.from === S.user.id ? 'in' : 'out', etype: x.t || 'loan', kind: 'perso', amount: +x.amt || 0, cur: 'MAD', date: x.date || todayISO(), due: '', note: x.n || '', pays: [], archived: false, created_at: Date.now(), prio: 'normal', inst: 0, riba: false, ylId: it.id };
+        if (x.paid) nd.pays.push({ id: uuid(), a: nd.amount, d: todayISO(), n: 'Your Love', ts: Date.now() });
+        DB.debts[nd.id] = nd; touch('debt', nd); nd.ylAt = nd.updated_at; changed = true; continue;
+      }
+      if ((it.updated_at || 0) <= (d.ylAt || 0)) continue;
+      if (it.deleted) { if (!d.deleted) { d.deleted = true; touch('debt', d); d.ylAt = d.updated_at; changed = true; } continue; }
+      const r = left(d);
+      if (x.paid && r > 0) d.pays = (d.pays || []).concat({ id: uuid(), a: r, d: todayISO(), n: 'Your Love', ts: Date.now() });
+      else if (!x.paid && r === 0) { d.pays = []; d.amount = +x.amt || d.amount; }
+      else if (!x.paid && +x.amt && +x.amt !== r) d.amount = paid(d) + (+x.amt);
+      if (x.n != null && x.src !== 'kunnash') d.note = x.n;
+      touch('debt', d); d.ylAt = d.updated_at; changed = true;
+    }
+    // 2) Kunnash → Your Love (debts with the partner only)
+    const rows = [], fresh = [];
+    if (pid) Object.values(DB.debts).filter(d => d.personId === pid && (!d.ylId || (d.updated_at || 0) > (d.ylAt || 0))).forEach(d => {
+      if (!d.ylId) { if (d.deleted) return; d.ylId = 'debt:kn-' + d.id; fresh.push(d); }
+      const r = left(d), base = d.note || t('from_kunnash');
+      rows.push({ id: d.ylId, kind: 'debt', private: false, updated_at: d.updated_at || Date.now(), deleted: !!d.deleted,
+        data: { from: d.dir === 'in' ? S.user.id : LOVE.partner.user_id, amt: r > 0 ? r : +d.amount, n: r > 0 && r < d.amount ? `${base} (${t('of_total', { a: fmt(d.amount) })})` : base, date: d.date, paid: r <= 0, src: 'kunnash', kid: d.id,
+          t: d.etype || 'loan', total: +d.amount, paidAmt: paid(d), cur: d.cur, due: d.due || '', pays: (d.pays || []).map(x => ({ a: +x.a, d: x.d, n: x.n || '', sadaqa: !!x.sadaqa })) } });
+    });
+    if (rows.length) {
+      const { error: e3 } = await sb.rpc('save_items', { p_rows: rows });
+      if (!e3) {
+        rows.forEach(r => { const d = Object.values(DB.debts).find(x => x.ylId === r.id); if (d) d.ylAt = r.updated_at; });
+        if (fresh.length) {
+          const meName = (LOVE.me && LOVE.me.name) || '';
+          const ev = fresh.map(d => ({ id: 'event:' + uuid(), kind: 'event', private: false, updated_at: Date.now(), deleted: false,
+            data: { to: LOVE.partner.user_id, at: Date.now(), text: `💰 ${meName} ${t('love_ev')}: ${fmt(d.amount)} ${d.cur}${d.note ? ' (' + d.note + ')' : ''}` } }));
+          await sb.rpc('save_items', { p_rows: ev }).then(() => {}, () => {});
+          fresh.forEach(d => sb.functions.invoke('notify', { body: { text: ev[0].data.text } }).catch(() => {}));
+        }
+        changed = true;
+      }
+    }
+    if (changed) { save(); if (!sheetOpen) render(); }
+  } catch (e) { console.warn('love', e); }
+  finally { LOVE.busy = false; }
+}
 async function movePhotos() {
   if (!DB.meta.photoMove || !sb || !S.user) return;
   for (const d of allDebts()) for (const ph of (d.photos || [])) {
@@ -921,7 +990,7 @@ async function sync() {
       chunk.forEach(r => { const now = r.type === 'debt' ? DB.debts[r.id] : r.type === 'person' ? DB.people[r.id] : DB.settings; if (now && now.updated_at === r._u) delete DB.meta.dirty[r.id]; });
     }
     DB.meta.lastPull = maxTs; save();
-    setSync('ok'); movePhotos();
+    setSync('ok'); movePhotos(); loveSync();
     if (!sheetOpen) render();
   } catch (e) {
     console.error('sync', e);
@@ -990,6 +1059,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'signout') { signOut(false); return; }
   if (b.id === 'signoutyes') { signOut(true); return; }
   if (b.id === 'syncnow') { sync(); return; }
+  if (ds.lovelink) { DB.settings.partnerPid = ds.lovelink; touch('setting', DB.settings); openPerson(ds.lovelink); toast(t('love_done', { n: LOVE.partner.name })); loveSync(); return; }
   if (ds.space) { S.space = ds.space; render(); return; }
   if (ds.tab) { S.tab = ds.tab; S.q = ''; if (ds.f) S.filter = ds.f; if (sheetOpen) close(); render(); scrollTo(0, 0); return; }
   if (b.id === 'add' || b.id === 'add2') { openAdd(); return; }
@@ -1081,7 +1151,7 @@ document.addEventListener('click', async e => {
     if (!(a > 0)) { err.textContent = t('err_amount'); $('fa').focus(); return; }
     if (!name) { err.textContent = t('err_name'); $('fp').focus(); return; }
     const p = upsertPerson(name, $('fph').value.trim());
-    const v = { kind: ds.k, dir: ds.d, amount: a, cur: $('fc').value, personId: p.id, date: $('fd').value || todayISO(), due: $('fu').value, note: $('fn').value.trim(), prio: ds.p || 'normal', inst: parseFloat($('fi').value) > 0 ? parseFloat($('fi').value) : 0, riba: $('friba').checked };
+    const v = { kind: ds.k, dir: ds.d, amount: a, cur: $('fc').value, personId: p.id, date: $('fd').value || todayISO(), due: $('fu').value, note: $('fn').value.trim(), prio: ds.p || 'normal', etype: $('fty').value, inst: parseFloat($('fi').value) > 0 ? parseFloat($('fi').value) : 0, riba: $('friba').checked };
     if ($('fw')) { const wn = $('fw').value.trim(), wp = $('fwp').value.trim(); v.witness = wn || wp ? { name: wn, phone: wp } : null; }
     if (ds.eid) { const d = Object.assign(DB.debts[ds.eid], v); touch('debt', d); render(); openDetail(d.id); toast(t('edit_saved')); }
     else { const d = Object.assign({ id: uuid(), pays: [], archived: false, created_at: Date.now() }, v); DB.debts[d.id] = d; touch('debt', d); close(); render(); toast(t('debt_added')); }
