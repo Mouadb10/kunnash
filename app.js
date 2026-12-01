@@ -387,7 +387,15 @@ function render() {
 let sheetOpen = false;
 function sheet(html) {
   layer.innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`;
+  layer.querySelectorAll('input:not([type=checkbox]):not([type=date])').forEach(i => i.setAttribute('enterkeyhint', 'done'));
   if (!sheetOpen) { sheetOpen = true; history.pushState({ sheet: 1 }, ''); }
+}
+// Enter / "Done" on the phone keyboard just closes the keyboard; it never jumps to a picker
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.closest('.sheet') && e.target.id !== 'voiceText') { e.preventDefault(); e.target.blur(); } });
+function nameChips(q) {
+  q = (q || '').trim().toLowerCase();
+  const list = people().filter(p => !q || p.name.toLowerCase().includes(q)).filter(p => p.name.toLowerCase() !== q).slice(0, 6);
+  return list.map(p => `<button class="chip" data-pickname="${esc(p.name)}">${esc(p.name)}</button>`).join('');
 }
 function hideSheet() { layer.innerHTML = ''; sheetOpen = false; }
 function close() { if (sheetOpen && history.state && history.state.sheet) history.back(); else hideSheet(); }
@@ -409,7 +417,7 @@ function openPerson(pid, confirmDel = false, editing = false) {
   <div class="list">${list.map(d => debtRow(d, false)).join('') || `<div class="empty">${t('no_debt')}</div>`}</div>
   <button class="primary" data-addfor="${pid}">${t('add_with', { n: esc(p.name) })}</button>
   ${list.length ? `<button class="ghost" data-stmt="${pid}">${t('stmt_btn')}</button>` : ''}
-  ${LOVE.partner ? (partnerPid() === pid ? `<div class="lovebox">💞 ${t('love_linked', { n: esc(LOVE.partner.name) })}</div>` : `<button class="ghost lovebtn" data-lovelink="${pid}">💞 ${t('love_link', { n: esc(LOVE.partner.name) })}</button>`) : ''}
+  ${LOVE.partner && !partnerPid() ? `<button class="ghost lovebtn" data-lovelink="${pid}">💞 ${t('love_link', { n: esc(LOVE.partner.name) })}</button>` : ''}
   <div class="actions"><button class="ghost" data-editperson="${pid}">${t('edit')}</button><button class="ghost danger" data-delperson="${pid}">${t('delete')}</button></div>
   ${confirmDel ? `<div class="confirm"><span>${list.length ? t('del_person_n', { n: list.length }) : t('sure')}</span><button data-delpersonyes="${pid}">${t('yes_delete')}</button></div>` : ''}`);
 }
@@ -729,12 +737,12 @@ function openAdd(pre = {}) {
   <div class="seg kind"><button class="perso ${v.kind !== 'biz' ? 'on' : ''}" data-setkind="perso">${t('perso')}</button><button class="biz ${v.kind === 'biz' ? 'on' : ''}" data-setkind="biz">${t('biz')}</button></div>
   <div class="field"><label for="fa">${t('amount')}</label><div class="amount-in"><input id="fa" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(v.amount)}">
    <select id="fc" aria-label="${t('currency')}">${CURRENCIES.map(c => `<option ${c === v.cur ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
-  <div class="field"><label for="fp">${t('person')}</label><input id="fp" list="names" placeholder="${t('name')}" autocomplete="off" value="${esc(pp ? pp.name : '')}"><datalist id="names">${people().map(p => `<option value="${esc(p.name)}">`).join('')}</datalist></div>
+  <div class="field"><label for="fp">${t('person')}</label><input id="fp" placeholder="${t('name')}" autocomplete="off" autocorrect="off" value="${esc(pp ? pp.name : '')}"><div class="chips namechips" id="fpchips">${pp ? '' : nameChips('')}</div></div>
   <button class="contact-btn" id="pick">${t('pick_contact')}</button>
   <div class="field"><label for="fph">${t('phone_opt')}</label><input id="fph" type="tel" placeholder="+212 6…" dir="ltr" value="${esc(pp ? pp.phone || '' : '')}"></div>
   <div class="grid2"><div class="field"><label for="fd">${t('date')}</label><input id="fd" type="date" value="${esc(v.date)}"></div>
    <div class="field"><label for="fu">${t('due_opt')}</label><input id="fu" type="date" value="${esc(v.due || '')}"></div></div>
-  <div class="field"><label for="fty">${t('etype')}</label><select id="fty" onchange="document.getElementById('ftyp').hidden = this.value !== 'work'">${['loan', 'work', 'bought', 'bill', 'other'].map(k => `<option value="${k}" ${(v.etype || 'loan') === k ? 'selected' : ''}>${t('et_' + k)}</option>`).join('')}</select><small id="ftyp" style="color:var(--muted)" ${(v.etype || 'loan') === 'work' ? '' : 'hidden'}>${t('et_work_p')}</small></div>
+  <div class="field"><label>${t('etype')}</label><div class="chips" id="fty" data-v="${v.etype || 'loan'}">${['loan', 'work', 'bought', 'bill', 'other'].map(k => `<button class="chip ${(v.etype || 'loan') === k ? 'on' : ''}" data-setety="${k}">${t('et_' + k)}</button>`).join('')}</div><small id="ftyp" style="color:var(--muted)" ${(v.etype || 'loan') === 'work' ? '' : 'hidden'}>${t('et_work_p')}</small></div>
   <div class="field"><label>${t('prio')}</label><div class="seg prio">${['high', 'normal', 'low'].map(k => `<button class="${k} ${pr === k ? 'on' : ''}" data-setprio="${k}">${t('p_' + k)}</button>`).join('')}</div></div>
   <div class="field"><label for="fi">${t('inst')}</label><input id="fi" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(v.inst || '')}"></div>
   <label class="check"><input type="checkbox" id="friba" ${v.riba ? 'checked' : ''}> ${t('riba_q')}</label>
@@ -1148,6 +1156,8 @@ document.addEventListener('click', async e => {
   if (ds.edit) { openAdd({ id: ds.edit }); return; }
   // add / edit form
   if (ds.setdir) { document.querySelectorAll('[data-setdir]').forEach(x => x.classList.toggle('on', x === b)); $('save').dataset.d = ds.setdir; return; }
+  if (ds.setety) { document.querySelectorAll('[data-setety]').forEach(x => x.classList.toggle('on', x === b)); $('fty').dataset.v = ds.setety; $('ftyp').hidden = ds.setety !== 'work'; return; }
+  if (ds.pickname !== undefined) { const p = findPersonByName(ds.pickname); $('fp').value = ds.pickname; if (p && p.phone) $('fph').value = p.phone; $('fpchips').innerHTML = ''; return; }
   if (ds.setprio) { document.querySelectorAll('[data-setprio]').forEach(x => x.classList.toggle('on', x === b)); $('save').dataset.p = ds.setprio; return; }
   if (ds.setkind) { document.querySelectorAll('[data-setkind]').forEach(x => x.classList.toggle('on', x === b)); $('save').dataset.k = ds.setkind; return; }
   if (b.id === 'pick') { const c = await pickContact(); if (c) { if (c.name) $('fp').value = c.name; if (c.phone) $('fph').value = c.phone; } return; }
@@ -1156,7 +1166,7 @@ document.addEventListener('click', async e => {
     if (!(a > 0)) { err.textContent = t('err_amount'); $('fa').focus(); return; }
     if (!name) { err.textContent = t('err_name'); $('fp').focus(); return; }
     const p = upsertPerson(name, $('fph').value.trim());
-    const v = { kind: ds.k, dir: ds.d, amount: a, cur: $('fc').value, personId: p.id, date: $('fd').value || todayISO(), due: $('fu').value, note: $('fn').value.trim(), prio: ds.p || 'normal', etype: $('fty').value, inst: parseFloat($('fi').value) > 0 ? parseFloat($('fi').value) : 0, riba: $('friba').checked };
+    const v = { kind: ds.k, dir: ds.d, amount: a, cur: $('fc').value, personId: p.id, date: $('fd').value || todayISO(), due: $('fu').value, note: $('fn').value.trim(), prio: ds.p || 'normal', etype: $('fty').dataset.v || 'loan', inst: parseFloat($('fi').value) > 0 ? parseFloat($('fi').value) : 0, riba: $('friba').checked };
     if ($('fw')) { const wn = $('fw').value.trim(), wp = $('fwp').value.trim(); v.witness = wn || wp ? { name: wn, phone: wp } : null; }
     if (ds.eid) { const d = Object.assign(DB.debts[ds.eid], v); touch('debt', d); render(); openDetail(d.id); toast(t('edit_saved')); }
     else { const d = Object.assign({ id: uuid(), pays: [], archived: false, created_at: Date.now() }, v); DB.debts[d.id] = d; touch('debt', d); close(); render(); toast(t('debt_added')); }
@@ -1169,6 +1179,7 @@ document.addEventListener('input', e => {
   if (e.target.closest && e.target.closest('#zkform')) zakatCalc();
   if (e.target.id === 'sta' || e.target.id === 'stn') splitCalc();
   if (e.target.id === 'q') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); }
+  if (e.target.id === 'fp') { const c = $('fpchips'); if (c) c.innerHTML = nameChips(e.target.value); }
   if (e.target.id === 'fp') { const p = findPersonByName(e.target.value); if (p && p.phone && !$('fph').value) $('fph').value = p.phone; }
 });
 document.addEventListener('change', e => {
