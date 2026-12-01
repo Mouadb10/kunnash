@@ -1121,7 +1121,13 @@ function openFromHash() {
   else if (h === 'debts') { history.replaceState(null, '', location.pathname); S.tab = 'debts'; S.filter = 'late'; render(); }
 }
 openFromHash(); window.addEventListener('hashchange', openFromHash);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // pick up new versions right away: check for an update on every open, and reload once when the new version takes over
+  const hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { r.update().catch(() => {}); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => {}); }); }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded && !sheetOpen) { reloaded = true; location.reload(); } });
+}
 setTimeout(maybeNotify, 1500);
 // expose a tiny hook for tests
 window.__kunnash = { get DB() { return DB; }, render, sync };
