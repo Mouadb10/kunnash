@@ -442,6 +442,8 @@ window.KUNNASH_I18N = {
   love_banner: ['ربط مع Your Love: حل الناس وختار {n} باش الديون ديالكم يبانو ف جوج', 'الربط مع Your Love: افتح الأشخاص واختر {n} لتظهر ديونكما في التطبيقين', 'Link with Your Love: open People and pick {n} so your debts show in both apps'],
   etype: ['شنو هو؟', 'نوع الدين', 'What is it?'],
   et_loan: ['💸 سلف (فلوس)', '💸 قرض (نقود)', '💸 Loan (money)'],
+  et_work: ['🛠️ خلاص ديال خدمة', '🛠️ أجرة عمل', '🛠️ Payment for work'],
+  et_work_p: ['خدمتي لشي حد وباقي ما خلّصنيش، ولا شي حد خدم ليا وباقي ما خلّصتوش', 'عمل أنجزته لأحد ولم يدفع، أو عمل أنجزه لي أحد ولم أدفع', 'Work you did for someone and they have not paid yet, or work someone did for you that you still owe'],
   et_bought: ['🛍️ خلّص عليا / شرا ليا شي حاجة', '🛍️ دفع عني / اشترى لي شيئًا', '🛍️ Paid or bought something for me'],
   et_bill: ['🧾 فاتورة مشتركة', '🧾 فاتورة مشتركة', '🧾 Shared bill'],
   et_other: ['📌 حاجة أخرى', '📌 شيء آخر', '📌 Something else'],

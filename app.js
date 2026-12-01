@@ -734,7 +734,7 @@ function openAdd(pre = {}) {
   <div class="field"><label for="fph">${t('phone_opt')}</label><input id="fph" type="tel" placeholder="+212 6…" dir="ltr" value="${esc(pp ? pp.phone || '' : '')}"></div>
   <div class="grid2"><div class="field"><label for="fd">${t('date')}</label><input id="fd" type="date" value="${esc(v.date)}"></div>
    <div class="field"><label for="fu">${t('due_opt')}</label><input id="fu" type="date" value="${esc(v.due || '')}"></div></div>
-  <div class="field"><label for="fty">${t('etype')}</label><select id="fty">${['loan', 'bought', 'bill', 'other'].map(k => `<option value="${k}" ${(v.etype || 'loan') === k ? 'selected' : ''}>${t('et_' + k)}</option>`).join('')}</select></div>
+  <div class="field"><label for="fty">${t('etype')}</label><select id="fty" onchange="document.getElementById('ftyp').hidden = this.value !== 'work'">${['loan', 'work', 'bought', 'bill', 'other'].map(k => `<option value="${k}" ${(v.etype || 'loan') === k ? 'selected' : ''}>${t('et_' + k)}</option>`).join('')}</select><small id="ftyp" style="color:var(--muted)" ${(v.etype || 'loan') === 'work' ? '' : 'hidden'}>${t('et_work_p')}</small></div>
   <div class="field"><label>${t('prio')}</label><div class="seg prio">${['high', 'normal', 'low'].map(k => `<button class="${k} ${pr === k ? 'on' : ''}" data-setprio="${k}">${t('p_' + k)}</button>`).join('')}</div></div>
   <div class="field"><label for="fi">${t('inst')}</label><input id="fi" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(v.inst || '')}"></div>
   <label class="check"><input type="checkbox" id="friba" ${v.riba ? 'checked' : ''}> ${t('riba_q')}</label>
