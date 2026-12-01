@@ -100,6 +100,23 @@ function status(d) {
   if (d.due) { const n = daysFromToday(d.due); if (n < 0) return { k: 'late', t: t('st_late', { n: -n }) }; if (n <= 7) return { k: 'soon', t: n === 0 ? t('st_today') : n === 1 ? t('st_tomorrow') : t('st_soon', { n }) }; }
   return { k: 'open', t: t('st_open') };
 }
+const addMonths = (iso, n) => { const d = dayStart(iso), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return isoDay(d); };
+const addDays = (iso, n) => { const d = dayStart(iso); d.setDate(d.getDate() + n); return isoDay(d); };
+// next money movement for a debt: next installment if it has one, otherwise the due date
+function nextPay(d) {
+  const r = left(d); if (r <= 0) return null;
+  if (d.inst > 0) { const k = Math.floor(paid(d) / d.inst) + 1; let dt = addMonths(d.date, k); if (d.due && dt > d.due) dt = d.due; return { date: dt, amount: Math.min(d.inst, r) }; }
+  if (d.due) return { date: d.due, amount: r };
+  return null;
+}
+const ISL = () => !!DB.settings.islamic;
+const PRIO = { high: 0, normal: 1, low: 2 };
+const AYAH_DEBT = 'يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا تَدَايَنتُم بِدَيْنٍ إِلَىٰ أَجَلٍ مُّسَمًّى فَاكْتُبُوهُ';
+const DUAS = [
+  { ar: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ', src: 'الترمذي (3563)' },
+  { ar: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ، وَغَلَبَةِ الرِّجَالِ', src: 'البخاري (6369)' },
+  { ar: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْمَأْثَمِ وَالْمَغْرَمِ', src: 'البخاري (832)' }
+];
 function totals(list) { const o = {}; list.forEach(d => { const r = left(d); if (!r) return; o[d.cur] = o[d.cur] || { in: 0, out: 0 }; o[d.cur][d.dir] += r; }); return o; }
 
 // ---------- UI state ----------
@@ -146,7 +163,7 @@ function debtRow(d, showPerson = true) {
   return `<button class="row" data-open="${d.id}">
    <div class="av ${d.kind === 'biz' ? 'biz' : ''}" style="${avStyle}">${esc(initial(p.name))}</div>
    <div class="mid"><div class="name">${esc(showPerson ? p.name : (d.note || t('debt')))}</div>
-    <div class="meta">${kindTag(d.kind)} <span class="pill ${st.k}">${st.t}</span> · ${esc(showPerson ? (d.note || fdate(d.date)) : fdate(d.date))}</div>
+    <div class="meta">${kindTag(d.kind)} <span class="pill ${st.k}">${st.t}</span>${d.prio === 'high' ? ` <span class="pill late">${t('p_high')}</span>` : ''}${d.riba ? ` <span class="tag riba">${t('riba_tag')}</span>` : ''} · ${esc(showPerson ? (d.note || fdate(d.date)) : fdate(d.date))}</div>
     ${st.k !== 'paid' && paid(d) > 0 ? `<div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div>` : ''}</div>
    <div class="amt ${d.dir}"><span class="num">${d.dir === 'in' ? '+' : '−'}${fmt(st.k === 'paid' ? d.amount : r)}</span><span class="cur">${d.cur}</span></div></button>`;
 }
@@ -185,13 +202,45 @@ function renderHome() {
    ${others.length ? `<div class="lbl">${t('other_cur')} ${others.map(([c, v]) => `<span class="num">${fmt(v.in - v.out)} ${c}</span>`).join('، ')}</div>` : ''}
   </section>
   ${allDebts().length === 0 ? `<div class="card" style="text-align:center"><h2>${t('empty_title')}</h2><div style="color:var(--muted);font-size:14px">${t('empty_p')}</div><button class="primary" id="add2">${t('add_first')}</button></div>` : `
-  <button class="ghost statbtn" id="stats">${t('stats')}</button>
+  ${homeIslamic()}
+  <div class="tools">${[['stats', 'stats'], ['plan', 't_plan'], ['budget', 't_budget'], ...(ISL() ? [['zakat', 't_zakat'], ['will', 't_will']] : [])].map(([id, k]) => { const [ic, ...rest] = t(k).split(' '); return `<button id="${id}"><span class="ti">${ic}</span><span>${rest.join(' ')}</span></button>`; }).join('')}</div>
+  ${homeProgress()}
+  ${homeUpcoming()}
   <section class="section"><div class="section-h"><h2>${t('attention')}</h2><button data-tab="debts" data-f="late">${t('see_late')}</button></div>
    <div class="list">${alerts.length ? alerts.slice(0, 6).map(d => debtRow(d)).join('') : `<div class="empty">${t('no_alerts')}</div>`}</div></section>
   <section class="section"><div class="section-h"><h2>${t('recent')}</h2></div>
    <div class="list">${recent.slice(0, 6).map(x => { const n = esc(personOf(x.d).name); return `<button class="row" data-open="${x.d.id}"><div class="av">${x.k === 'pay' ? '✓' : esc(initial(personOf(x.d).name))}</div>
     <div class="mid"><div class="name">${t(x.k === 'pay' ? (x.d.dir === 'in' ? 'r_paid_me' : 'r_i_paid') : (x.d.dir === 'in' ? 'r_lent' : 'r_borrowed'), { n })}</div>
     <div class="meta">${kindTag(x.d.kind)} ${fdate(x.t)}</div></div><div class="amt num">${fmt(x.k === 'pay' ? x.a : x.d.amount)}<span class="cur">${x.d.cur}</span></div></button>`; }).join('') || `<div class="empty">${t('nothing')}</div>`}</div></section>`}`;
+}
+
+function homeIslamic() {
+  if (!ISL()) return '';
+  const i = (DB.meta.duaI ?? (Math.floor(Date.now() / 864e5) % DUAS.length)) % DUAS.length, du = DUAS[i];
+  const ist = DB.meta.istighfar && DB.meta.istighfar.d === todayISO() ? DB.meta.istighfar.n : 0;
+  return `<section class="dua"><div class="dua-h"><span>${t('dua_h')}</span><button class="linkbtn" id="duanext">${t('dua_next')} ↻</button></div>
+   <div class="ar" lang="ar" dir="rtl">${du.ar}</div><small>${du.src}</small>
+   <button class="istg ${ist >= 100 ? 'full' : ''}" id="istg"><span class="ring" style="--p:${Math.min(100, ist)}"><b class="num">${ist}</b></span><span><b>${t('istighfar')}</b><small>${t('istighfar_p', { n: ist })}</small></span></button></section>`;
+}
+function homeProgress() {
+  const cur = DB.settings.cur, L = vis().filter(d => d.dir === 'out' && d.cur === cur && !d.archived);
+  if (!L.length) return '';
+  const tot = L.reduce((a, d) => a + Number(d.amount), 0), pd = L.reduce((a, d) => a + Math.min(paid(d), d.amount), 0), pct = tot ? Math.round(pd / tot * 100) : 0;
+  const open = L.filter(d => left(d) > 0).sort((a, b) => (PRIO[a.prio || 'normal'] - PRIO[b.prio || 'normal']) || left(a) - left(b)).slice(0, 4);
+  return `<section class="card prog"><div class="prog-h"><h3>${t('progress_h')}</h3><b class="num big2">${pct}%</b></div>
+   <div class="bar thick"><i style="width:${pct}%"></i></div><small>${t('progress_p', { p: `<span class="num">${fmt(pd)}</span>`, t: `<span class="num">${fmt(tot)}</span>`, c: cur })}</small>
+   ${open.map(d => { const q = Math.round(paid(d) / d.amount * 100), st = status(d); return `<button class="pr" data-open="${d.id}"><span class="pr-n">${esc(personOf(d).name)} ${d.prio === 'high' ? '<i class="dotp"></i>' : ''}</span><span class="num pr-v ${st.k === 'late' ? 'out' : ''}">${fmt(left(d))}</span><span class="bar"><i style="width:${q}%"></i></span></button>`; }).join('')}</section>`;
+}
+function homeUpcoming() {
+  const today = todayISO(), wk = addDays(today, 7), mo = addDays(today, 30);
+  const items = vis().filter(d => !d.archived).map(d => ({ d, n: nextPay(d) })).filter(x => x.n && x.n.date <= mo).sort((a, b) => a.n.date.localeCompare(b.n.date));
+  const row = x => { const nm = esc(personOf(x.d).name), late = x.n.date < today, soon = !late && x.n.date <= addDays(today, 3);
+    return `<button class="row up" data-open="${x.d.id}"><div class="date ${late ? 'late' : soon ? 'soon' : ''}"><b class="num">${dayStart(x.n.date).getDate()}</b><small>${dayStart(x.n.date).toLocaleDateString(locale(), { month: 'short' })}</small></div>
+     <div class="mid"><div class="name">${t(x.d.dir === 'out' ? 'up_pay' : 'up_get', { n: nm })}</div><div class="meta">${kindTag(x.d.kind)} ${status(x.d).k === 'late' ? `<span class="pill late">${status(x.d).t}</span>` : (x.d.inst > 0 ? t('inst_short') : '')}</div></div>
+     <div class="amt num ${x.d.dir}">${fmt(x.n.amount)}<span class="cur">${x.d.cur}</span></div></button>`; };
+  const w = items.filter(x => x.n.date <= wk), m = items.filter(x => x.n.date > wk);
+  return `<section class="section"><div class="section-h"><h2>${t('upcoming')}</h2></div>
+   ${items.length ? `${w.length ? `<div class="sub-h">${t('up_week')}</div><div class="list">${w.map(row).join('')}</div>` : ''}${m.length ? `<div class="sub-h">${t('up_month')}</div><div class="list">${m.map(row).join('')}</div>` : ''}` : `<div class="list"><div class="empty">${t('up_none')}</div></div>`}</section>`;
 }
 
 function openStats() {
@@ -220,12 +269,14 @@ function openStats() {
   const top = Object.values(per).filter(o => o.owed > 0).sort((a, b) => b.owed - a.owed).slice(0, 5);
   const rel = Object.values(per).filter(o => o.onTime + o.late > 0).sort((a, b) => (b.onTime / (b.onTime + b.late)) - (a.onTime / (a.onTime + a.late)));
   const backTotal = months.reduce((s, m) => s + m.back, 0);
+  const sadaqa = L.reduce((a, d) => a + (d.pays || []).filter(x => x.sadaqa).reduce((b, x) => b + Number(x.a), 0), 0);
   sheet(sheetHead(t('stats')) + `
   <div class="card"><h3>${t('last6', { c: cur })}</h3>
    <div class="legend"><span><i style="background:var(--in)"></i>${t('lent')}</span><span><i style="background:var(--out)"></i>${t('borrowed')}</span></div>
    <div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H + 22}" width="100%" style="max-width:${W}px;display:block;margin-inline:auto" role="img" aria-label="${t('chart_label')}">
     <line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--line)"/>${bars}</svg></div>
-   <div class="kv"><span>${t('back6')}</span><b class="num in">${fmt(backTotal)} ${cur}</b></div></div>
+   <div class="kv"><span>${t('back6')}</span><b class="num in">${fmt(backTotal)} ${cur}</b></div>
+   ${sadaqa ? `<div class="kv"><span>${t('sadaqa_total')}</span><b class="num" style="color:var(--accent)">🤲 ${fmt(sadaqa)} ${cur}</b></div>` : ''}</div>
   <div class="grid2">
    <div class="card" style="gap:4px"><span class="tag perso" style="align-self:flex-start">${t('perso')}</span><div class="kv"><span>${t('mine')}</span><b class="num in">${fmt(sp.in)}</b></div><div class="kv"><span>${t('owe')}</span><b class="num out">${fmt(sp.out)}</b></div></div>
    <div class="card" style="gap:4px"><span class="tag biz" style="align-self:flex-start">${t('biz')}</span><div class="kv"><span>${t('mine')}</span><b class="num in">${fmt(sbz.in)}</b></div><div class="kv"><span>${t('owe')}</span><b class="num out">${fmt(sbz.out)}</b></div></div>
@@ -266,7 +317,7 @@ function renderDebts() {
     if (S.filter === 'late' && k !== 'late') return false;
     if (S.filter === 'paid' && k !== 'paid') return false;
     if (S.dirF !== 'all' && d.dir !== S.dirF) return false;
-    if (q && !(personOf(d).name + ' ' + (d.note || '')).toLowerCase().includes(q)) return false;
+    if (q && !(personOf(d).name + ' ' + (personOf(d).phone || '') + ' ' + (d.note || '') + ' ' + d.amount + ' ' + left(d) + ' ' + (d.witness ? d.witness.name : '')).toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => (a.due ? dayStart(a.due) : 9e15) - (b.due ? dayStart(b.due) : 9e15) || dayStart(b.date) - dayStart(a.date));
   const tt = totals(l), sum = Object.entries(tt).map(([c, v]) => `<span class="num">${fmt(v.in - v.out)} ${c}</span>`).join(' · ');
@@ -296,6 +347,7 @@ function renderSettings() {
    <div class="setrow"><div>${t('notifications')}<small>${notifSupported ? t('notif_p') : t('notif_no')}</small></div><button class="toggle ${st.notify ? 'on' : ''}" id="tn" aria-pressed="${!!st.notify}" aria-label="${t('notifications')}" ${notifSupported ? '' : 'disabled'}></button></div>
    <div class="setrow"><div>${t('main_cur')}<small>${t('main_cur_p')}</small></div><select class="inline" id="cur" aria-label="${t('main_cur')}">${CURRENCIES.map(c => `<option ${c === st.cur ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
    <div class="setrow"><div>${t('pin_lock')}<small>${t('pin_lock_p')}</small></div><button class="toggle ${DB.meta.pin ? 'on' : ''}" id="tpin" aria-pressed="${!!DB.meta.pin}" aria-label="${t('pin_lock')}"></button></div>
+   <div class="setrow"><div>${t('isl_set')}<small>${t('isl_set_p')}</small></div><button class="toggle ${st.islamic ? 'on' : ''}" id="tisl" aria-pressed="${!!st.islamic}" aria-label="${t('isl_set')}"></button></div>
    <div class="setrow"><div>${t('theme')}</div><select class="inline" id="theme" aria-label="${t('theme')}">${[['auto', t('th_auto')], ['light', t('th_light')], ['dark', t('th_dark')]].map(([k, tx]) => `<option value="${k}" ${k === st.theme ? 'selected' : ''}>${tx}</option>`).join('')}</select></div>
   </div>
   <div class="list">
@@ -304,7 +356,7 @@ function renderSettings() {
    <button class="row" id="importJson"><div class="av">⤒</div><div class="mid"><div class="name">${t('restore')}</div><div class="meta">${t('restore_p')}</div></div></button>
   </div>
   ${installCard()}
-  <div style="text-align:center;color:var(--muted);font-size:12px">${t('version', { n: '1.1' })}</div>`;
+  <div style="text-align:center;color:var(--muted);font-size:12px">${t('version', { n: '2.0' })}</div>`;
 }
 
 let deferredInstall = null;
@@ -352,6 +404,7 @@ function openPerson(pid, confirmDel = false, editing = false) {
   <div class="stat">${Object.entries(tt).map(([c, v]) => `<div><b class="num in">${fmt(v.in)}</b><span>${t('mine_c', { c })}</span></div><div><b class="num out">${fmt(v.out)}</b><span>${t('owe_c', { c })}</span></div><div><b class="num">${fmt(v.in - v.out)}</b><span>${t('net_c', { c })}</span></div>`).join('') || `<div style="grid-column:1/-1"><b>✓</b><span>${t('all_even')}</span></div>`}</div>
   <div class="list">${list.map(d => debtRow(d, false)).join('') || `<div class="empty">${t('no_debt')}</div>`}</div>
   <button class="primary" data-addfor="${pid}">${t('add_with', { n: esc(p.name) })}</button>
+  ${list.length ? `<button class="ghost" data-stmt="${pid}">${t('stmt_btn')}</button>` : ''}
   <div class="actions"><button class="ghost" data-editperson="${pid}">${t('edit')}</button><button class="ghost danger" data-delperson="${pid}">${t('delete')}</button></div>
   ${confirmDel ? `<div class="confirm"><span>${list.length ? t('del_person_n', { n: list.length }) : t('sure')}</span><button data-delpersonyes="${pid}">${t('yes_delete')}</button></div>` : ''}`);
 }
@@ -363,6 +416,194 @@ function reminderText(d) {
   return t('msg_in', { n, a, note: d.note ? t('msg_in_note', { n: d.note }) : '', due: d.due ? t('msg_in_due', { n: fdate(d.due) }) : '' });
 }
 const waLink = (d, withText = true) => `https://wa.me/${waNumber(personOf(d).phone)}${withText ? '?text=' + encodeURIComponent(reminderText(d)) : ''}`;
+
+function contractParts(d) {
+  const per = personOf(d), me = (S.user && S.user.user_metadata && S.user.user_metadata.full_name) || t('c_me');
+  const lender = d.dir === 'in' ? me : per.name, borrower = d.dir === 'in' ? per.name : me;
+  const a = `${fmt(d.amount)} ${d.cur}`;
+  const due = d.due ? t('c_body_due', { n: fdate(d.due) }) : t('c_body_nodue');
+  return { lender, borrower, a, body: t('c_body', { b: borrower, l: lender, a, due }) };
+}
+// ---------- celebration ----------
+function celebrate(isSadaqa) {
+  toast(ISL() ? t('cel_isl') : t('cel'), 4000);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = document.createElement('div'); box.className = 'confetti'; box.setAttribute('aria-hidden', 'true');
+  const colors = ['#0E6B66', '#4FC1B8', '#E8B458', '#1E8A4C', '#F0786A', '#9DA2FF'];
+  for (let i = 0; i < 70; i++) { const c = document.createElement('i'); c.style.left = Math.random() * 100 + '%'; c.style.background = colors[i % colors.length]; c.style.animationDelay = Math.random() * .5 + 's'; c.style.animationDuration = 1.6 + Math.random() * 1.4 + 's'; c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg'); c.style.setProperty('--x', (Math.random() * 120 - 60) + 'px'); box.appendChild(c); }
+  const badge = document.createElement('div'); badge.className = 'cel-badge'; badge.textContent = isSadaqa ? '🤲' : '🎉'; box.appendChild(badge);
+  document.body.appendChild(box); setTimeout(() => box.remove(), 3400);
+}
+
+// ---------- payoff plan (snowball / avalanche) ----------
+function simulate(debts, pool, order) {
+  const L = debts.map(d => ({ id: d.id, d, r: left(d), min: Math.min(d.inst || 0, left(d)), done: null })).sort(order);
+  let m = 0;
+  while (L.some(x => x.r > 0.001) && m < 600) {
+    m++; let p = pool;
+    L.forEach(x => { if (x.r > 0) { const a = Math.min(x.min, x.r, p); x.r -= a; p -= a; } });
+    for (const x of L) { if (p <= 0) break; if (x.r > 0) { const a = Math.min(x.r, p); x.r -= a; p -= a; } }
+    L.forEach(x => { if (x.r <= 0.001 && !x.done) x.done = m; });
+  }
+  return { months: L.some(x => x.r > 0.001) ? null : m, list: L };
+}
+const monthLabel = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + n); return d.toLocaleDateString(locale(), { month: 'long', year: 'numeric' }); };
+function openPlan(replace) {
+  const P = DB.settings.plan || {};
+  const html = sheetHead(t('plan_h')) + `<div style="font-size:13.5px;color:var(--muted)">${t('plan_p')}</div>
+  <div class="card"><div class="grid2"><div class="field"><label for="pin_">${t('income')}</label><input id="pin_" type="number" inputmode="decimal" value="${P.income || ''}" placeholder="0"></div>
+   <div class="field"><label for="pfx">${t('fixed')}</label><input id="pfx" type="number" inputmode="decimal" value="${P.fixed || ''}" placeholder="0"></div></div>
+   <div class="field"><label for="pex">${t('extra')}</label><input id="pex" type="number" inputmode="decimal" value="${P.extra || ''}" placeholder="0"></div>
+   <div class="pool"><span>${t('for_debts')}</span><b class="num" id="ppool">0</b></div></div>
+  <div id="pres"></div>`;
+  if (replace && sheetOpen) { layer.querySelector('.sheet').innerHTML = html; } else sheet(html);
+  planCalc();
+}
+function planCalc() {
+  const out = $('pres'); if (!out) return;
+  const cur = DB.settings.cur, inc = parseFloat($('pin_').value) || 0, fx = parseFloat($('pfx').value) || 0, ex = parseFloat($('pex').value);
+  const pool = ex > 0 ? ex : Math.max(0, inc - fx);
+  $('ppool').textContent = `${fmt(pool)} ${cur}`;
+  const debts = allDebts().filter(d => d.dir === 'out' && d.cur === cur && left(d) > 0 && !d.archived);
+  if (!debts.length) { out.innerHTML = `<div class="card" style="text-align:center">${t('plan_none', { c: cur })}</div>`; return; }
+  if (!(pool > 0)) { out.innerHTML = `<div class="empty">${t('plan_nopool')}</div>`; return; }
+  const mins = debts.reduce((a, d) => a + Math.min(d.inst || 0, left(d)), 0);
+  const warn = pool < mins ? `<div class="warnbox">${t('plan_low', { a: `${fmt(mins)} ${cur}` })}</div>` : '';
+  const snow = simulate(debts, pool, (a, b) => a.r - b.r);
+  const aval = simulate(debts, pool, (a, b) => (b.d.riba - a.d.riba) || (PRIO[a.d.prio || 'normal'] - PRIO[b.d.prio || 'normal']) || ((a.d.due || '9999') .localeCompare(b.d.due || '9999')) || b.r - a.r);
+  const best = snow.months && aval.months ? (snow.months < aval.months ? 's' : aval.months < snow.months ? 'a' : '') : '';
+  const card = (k, R, title, sub) => `<div class="card method ${best === k ? 'best' : ''}"><div class="m-h"><h3>${title}</h3>${best === k ? `<span class="pill paid">${t('plan_best')}</span>` : ''}</div><div style="font-size:12.5px;color:var(--muted)">${sub}</div>
+    ${R.months ? `<div class="free">${t('free_on', { d: `<b>${monthLabel(R.months)}</b>` })} <span>${t('free_n', { n: R.months })}</span></div>` : `<div class="warnbox">${t('plan_long')}</div>`}
+    <ol class="order">${R.list.map(x => `<li><span>${esc(personOf(x.d).name)}${x.d.riba ? ` <span class="tag riba">${t('riba_tag')}</span>` : ''}${x.d.prio === 'high' ? ' <i class="dotp"></i>' : ''}</span><span class="num">${fmt(left(x.d))}</span><small>${x.done ? t('done_in', { d: monthLabel(x.done) }) : '—'}</small></li>`).join('')}</ol></div>`;
+  out.innerHTML = warn + card('s', snow, t('m_snow'), t('m_snow_p')) + card('a', aval, t('m_aval'), t('m_aval_p'));
+}
+
+// ---------- budget ----------
+const cats = ty => t(ty === 'inc' ? 'cats_inc' : 'cats_exp').split('|');
+function budgetTotals(m) { const B = (DB.settings.budget || []).filter(x => x.m === m); return { B, inc: B.filter(x => x.ty === 'inc').reduce((a, x) => a + x.a, 0), exp: B.filter(x => x.ty === 'exp').reduce((a, x) => a + x.a, 0) }; }
+function fillCats() { const sel = $('bc'); if (sel) sel.innerHTML = cats(S.btype || 'exp').map((c, i) => `<option value="${i}">${c}</option>`).join(''); }
+function openBudget(replace) {
+  S.bm = S.bm || todayISO().slice(0, 7); S.btype = S.btype || 'exp';
+  const cur = DB.settings.cur, { B, inc, exp } = budgetTotals(S.bm), net = inc - exp;
+  const mName = dayStart(S.bm + '-01').toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
+  const byCat = {}; B.filter(x => x.ty === 'exp').forEach(x => { byCat[x.c] = (byCat[x.c] || 0) + x.a; });
+  const catRows = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+  const maxC = Math.max(1, ...catRows.map(c => c[1]));
+  const ESS = ['0', '1', '2', '5'];  // rent, food, utilities, health: essentials
+  const tips = catRows.filter(([c]) => !ESS.includes(c) && c !== '9').slice(0, 3);
+  const html = sheetHead(t('bud_h')) + `
+  <div class="mnav"><button class="iconbtn" id="bprev" aria-label="prev">‹</button><b>${mName}</b><button class="iconbtn" id="bnext" aria-label="next">›</button></div>
+  <div class="stat"><div><b class="num in">${fmt(inc)}</b><span>${t('b_total_in')}</span></div><div><b class="num out">${fmt(exp)}</b><span>${t('b_total_out')}</span></div><div><b class="num ${net >= 0 ? 'in' : 'out'}">${fmt(net)}</b><span>${t('b_net')}</span></div></div>
+  <div class="card"><div class="seg"><button class="in ${S.btype === 'inc' ? 'on' : ''}" data-btype="inc">${t('b_inc')}</button><button class="out ${S.btype === 'exp' ? 'on' : ''}" data-btype="exp">${t('b_exp')}</button></div>
+   <div class="grid2"><div class="field"><label for="ba">${t('amount')}</label><input id="ba" type="number" inputmode="decimal" placeholder="0"></div>
+   <div class="field"><label for="bc">${t('b_cat')}</label><select id="bc"></select></div></div>
+   <div class="field"><input id="bn" placeholder="${t('note_opt')}" aria-label="${t('note')}"></div><button class="primary" id="badd">${t('b_add')}</button></div>
+  ${catRows.length ? `<div class="card"><h3>${t('b_total_out')}</h3>${catRows.map(([c, v]) => `<div class="cbar"><span>${cats('exp')[c]}</span><span class="num">${fmt(v)}</span><i style="width:${v / maxC * 100}%"></i></div>`).join('')}</div>` : ''}
+  <div class="card"><h3>${t('b_save_h')}</h3>${tips.length ? tips.map(([c, v]) => `<div class="tip">💡 ${t('b_save_tip', { c: cats('exp')[c], a: `<b class="num">${fmt(v * .2)} ${cur}</b>` })}</div>`).join('') : `<div style="color:var(--muted);font-size:13px">${t('b_save_none')}</div>`}
+   ${inc ? `<button class="ghost" id="btoplan">${t('b_to_plan')}</button>` : ''}</div>
+  <div class="list">${B.length ? B.slice().reverse().map(x => `<div class="row"><div class="av" style="${x.ty === 'inc' ? 'background:var(--in-soft);color:var(--in)' : 'background:var(--out-soft);color:var(--out)'}">${cats(x.ty)[x.c].split(' ')[0]}</div><div class="mid"><div class="name">${cats(x.ty)[x.c].split(' ').slice(1).join(' ')}</div><div class="meta">${esc(x.n || '')}</div></div><div class="amt num ${x.ty === 'inc' ? 'in' : 'out'}">${x.ty === 'inc' ? '+' : '−'}${fmt(x.a)}</div><button class="linkbtn danger" data-bdel="${x.id}" aria-label="${t('delete')}">✕</button></div>`).join('') : `<div class="empty">${t('b_empty')}</div>`}</div>`;
+  if (replace && sheetOpen) { layer.querySelector('.sheet').innerHTML = html; } else sheet(html);
+  fillCats();
+}
+
+// ---------- zakat ----------
+function openZakat() {
+  const cur = DB.settings.cur, Z = DB.settings.zakat || {};
+  const recv = allDebts().filter(d => d.dir === 'in' && d.cur === cur && left(d) > 0 && !d.archived);
+  sheet(sheetHead(t('zk_h')) + `<div style="font-size:13px;color:var(--muted)">${t('zk_p')}</div>
+  <div class="card" id="zkform">
+   <div class="field"><label for="zc">${t('zk_cash')}</label><input id="zc" type="number" inputmode="decimal" placeholder="0" value="${Z.cash || ''}"></div>
+   <div class="field"><label for="zg">${t('zk_gold')}</label><input id="zg" type="number" inputmode="decimal" placeholder="0" value="${Z.gold || ''}"></div>
+   <div class="field"><label>${t('zk_recv')}</label><small style="color:var(--muted)">${t('zk_recv_p')}</small>
+    ${recv.map(d => `<label class="check"><input type="checkbox" class="zr" value="${left(d)}" checked> ${esc(personOf(d).name)} · <span class="num">${fmt(left(d))} ${cur}</span></label>`).join('') || `<small>${t('will_none')}</small>`}</div>
+   <label class="check"><input type="checkbox" id="zo" ${Z.owe === false ? '' : 'checked'}> ${t('zk_owe')} (<span class="num">${fmt(allDebts().filter(d => d.dir === 'out' && d.cur === cur && !d.archived).reduce((a, d) => a + left(d), 0))} ${cur}</span>)</label>
+   <div class="field"><label for="zp">${t('zk_gp')} (${cur})</label><input id="zp" type="number" inputmode="decimal" placeholder="0" value="${Z.gp || ''}"></div></div>
+  <div class="card zres" id="zres"></div>`);
+  zakatCalc();
+}
+function zakatCalc() {
+  const out = $('zres'); if (!out) return;
+  const cur = DB.settings.cur, v = id => parseFloat($(id).value) || 0;
+  const recv = [...document.querySelectorAll('.zr')].filter(x => x.checked).reduce((a, x) => a + Number(x.value), 0);
+  const owe = $('zo').checked ? allDebts().filter(d => d.dir === 'out' && d.cur === cur && !d.archived).reduce((a, d) => a + left(d), 0) : 0;
+  const total = Math.max(0, v('zc') + v('zg') + recv - owe), gp = v('zp'), nisab = gp * 85;
+  DB.settings.zakat = { cash: v('zc') || '', gold: v('zg') || '', gp: gp || '', owe: $('zo').checked }; clearTimeout(S.zT); S.zT = setTimeout(() => touch('setting', DB.settings), 800);
+  out.innerHTML = `<div class="kv"><span>${t('zk_total')}</span><b class="num">${fmt(total)} ${cur}</b></div>
+   <div class="kv"><span>${t('zk_nisab')}</span><span class="num">${gp ? fmt(nisab) + ' ' + cur : '—'}</span></div>
+   ${!gp ? `<div class="warnbox">${t('zk_needgp')}</div>` : total >= nisab ? `<div class="zbig">${t('zk_due', { a: `<span class="num">${fmt(total * .025)} ${cur}</span>` })}</div>` : `<div class="tip">${t('zk_below')}</div>`}`;
+}
+
+// ---------- printable documents (will, statement) ----------
+const docActions = waText => `<div class="actions"><button class="primary" id="cprint">${t('print_btn')}</button><a class="ghost wa" href="https://wa.me/?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${t('share_wa')}</a></div><div style="font-size:12px;color:var(--muted);text-align:center">${t('c_print_hint')}</div>`;
+function openWill() {
+  const owe = allDebts().filter(d => d.dir === 'out' && left(d) > 0), mine = allDebts().filter(d => d.dir === 'in' && left(d) > 0);
+  const me = (S.user && S.user.user_metadata && S.user.user_metadata.full_name) || '';
+  const line = d => { const p = personOf(d); return `<tr><td>${esc(p.name)}${p.phone ? `<br><small dir="ltr">${esc(p.phone)}</small>` : ''}</td><td class="num">${fmt(left(d))} ${d.cur}</td><td>${d.due ? fdate(d.due) : '—'}${d.witness && d.witness.name ? `<br><small>${t('witness')}: ${esc(d.witness.name)}</small>` : ''}</td></tr>`; };
+  const txt = d => `- ${personOf(d).name}${personOf(d).phone ? ' (' + personOf(d).phone + ')' : ''}: ${fmt(left(d))} ${d.cur}`;
+  const wa = [t('will_wa'), me, '', t('will_owe') + ':', ...(owe.length ? owe.map(txt) : [t('will_none')]), '', t('will_mine') + ':', ...(mine.length ? mine.map(txt) : [t('will_none')])].join('\n');
+  sheet(sheetHead(t('will_h')) + `<div class="contract" id="contractDoc">
+   <div class="c-bsm" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</div><h2>${t('will_h')}</h2>${me ? `<div style="text-align:center">${esc(me)}</div>` : ''}
+   <p class="c-body" style="font-size:13.5px">${t('will_p')}</p>
+   <h3>${t('will_owe')}</h3>${owe.length ? `<table class="doc">${owe.map(line).join('')}</table>` : `<div>${t('will_none')}</div>`}
+   <h3>${t('will_mine')}</h3>${mine.length ? `<table class="doc">${mine.map(line).join('')}</table>` : `<div>${t('will_none')}</div>`}
+   <div class="c-signs"><div><span>${t('c_sign')}</span><i></i></div></div><div class="c-foot">${t('c_footer', { d: fdate(todayISO()) })}</div></div>` + docActions(wa));
+}
+function openStatement(pid) {
+  const p = DB.people[pid], list = allDebts().filter(d => d.personId === pid).sort((a, b) => a.date.localeCompare(b.date));
+  const tt = totals(list);
+  const bal = Object.entries(tt).map(([c, v]) => { const n = v.in - v.out; return n > 0 ? t('stmt_bal_in', { n: p.name, a: `${fmt(n)} ${c}` }) : n < 0 ? t('stmt_bal_out', { n: p.name, a: `${fmt(-n)} ${c}` }) : ''; }).filter(Boolean);
+  const rows = list.map(d => `<tr><td>${fdate(d.date)}</td><td>${d.dir === 'in' ? t('stmt_lent') : t('stmt_borrowed')}${d.note ? `<br><small>${esc(d.note)}</small>` : ''}</td><td class="num">${fmt(d.amount)} ${d.cur}</td></tr>` + (d.pays || []).map(x => `<tr class="sub"><td>${fdate(x.d)}</td><td>${x.sadaqa ? t('sadaqa_x') : t('paid_x')}</td><td class="num">−${fmt(x.a)}</td></tr>`).join('') + `<tr class="sum"><td></td><td>${t('c_left')}</td><td class="num">${fmt(left(d))} ${d.cur}</td></tr>`).join('');
+  const wa = [`📄 ${t('stmt_h')} · ${t('stmt_with', { n: p.name })}`, ...list.map(d => `${fdate(d.date)} · ${d.dir === 'in' ? t('stmt_lent') : t('stmt_borrowed')} ${fmt(d.amount)} ${d.cur} · ${t('c_left')}: ${fmt(left(d))}`), '', ...(bal.length ? bal : [t('stmt_even')])].join('\n');
+  sheet(sheetHead(t('stmt_h')) + `<div class="contract" id="contractDoc"><h2>${t('stmt_h')}</h2><div style="text-align:center">${t('stmt_with', { n: esc(p.name) })}${p.phone ? ` · <span dir="ltr">${esc(p.phone)}</span>` : ''}</div>
+   <table class="doc">${rows}</table><div class="zbig" style="font-size:16px">${bal.length ? bal.map(esc).join('<br>') : t('stmt_even')}</div>
+   <div class="c-foot">${t('c_footer', { d: fdate(todayISO()) })}</div></div>` + docActions(wa).replace('https://wa.me/?', `https://wa.me/${p.phone ? waNumber(p.phone) : ''}?`));
+}
+
+// ---------- split a bill ----------
+function openSplit() {
+  sheet(sheetHead(t('split_h')) + `<div class="card">
+   <div class="field"><label for="sta">${t('split_total')}</label><div class="amount-in"><input id="sta" type="number" inputmode="decimal" placeholder="0"><select id="stc" aria-label="${t('currency')}">${CURRENCIES.map(c => `<option ${c === DB.settings.cur ? 'selected' : ''}>${c}</option>`).join('')}</select></div></div>
+   <div class="field"><label for="stn">${t('split_names')}</label><textarea id="stn" rows="4" placeholder="Yassine&#10;Karim"></textarea></div>
+   <label class="check"><input type="checkbox" id="stme" checked> ${t('split_me')}</label>
+   <div class="field"><label for="stnote">${t('note')}</label><input id="stnote" placeholder="${t('split_note_ph')}"></div>
+   <div class="pool"><span id="steach">${t('split_each', { a: '—' })}</span></div>
+   <button class="primary" id="splitdo">${t('split_do')}</button></div>`);
+}
+const splitNames = () => $('stn').value.split(/\n|،|,/).map(x => x.trim()).filter(Boolean);
+function splitCalc() { const a = parseFloat($('sta').value), n = splitNames().length + ($('stme').checked ? 1 : 0); $('steach').textContent = t('split_each', { a: a > 0 && n ? `${fmt(Math.round(a / n * 100) / 100)} ${$('stc').value}` : '—' }); }
+function doSplit() {
+  const a = parseFloat($('sta').value), names = splitNames(); if (!(a > 0) || !names.length) { toast(t('split_err')); return; }
+  const each = Math.round(a / (names.length + ($('stme').checked ? 1 : 0)) * 100) / 100, note = $('stnote').value.trim();
+  names.forEach(nm => { const p = upsertPerson(nm, ''); const d = { id: uuid(), pays: [], archived: false, created_at: Date.now(), kind: S.space === 'biz' ? 'biz' : 'perso', dir: 'in', amount: each, cur: $('stc').value, personId: p.id, date: todayISO(), due: '', note: note || t('split_h'), prio: 'normal', inst: 0, riba: false }; DB.debts[d.id] = d; touch('debt', d); });
+  close(); render(); toast(t('split_done', { n: names.length }));
+}
+
+function openContract(id) {
+  const d = DB.debts[id]; if (!d) return;
+  const c = contractParts(d), p = paid(d), w = d.witness && d.witness.name ? d.witness : null;
+  const waText = t('c_wa_text', { body: c.body, a: c.a, d: fdate(d.date), due: d.due ? fdate(d.due) : t('c_nodue'), w: w ? t('c_wa_w', { n: w.name }) : '' });
+  const ph = personOf(d).phone;
+  sheet(sheetHead(t('contract')) + `
+  <div class="contract" id="contractDoc">
+   <div class="c-bsm" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</div>
+   <h2>${t('contract')}</h2>
+   <div class="c-ayah" lang="ar" dir="rtl">﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا تَدَايَنتُم بِدَيْنٍ إِلَىٰ أَجَلٍ مُّسَمًّى فَاكْتُبُوهُ﴾<small>${t('ayah_ref')}</small></div>
+   <p class="c-body">${esc(c.body)}</p>
+   <div class="kv"><span>${t('c_lender')}</span><b>${esc(c.lender)}</b></div>
+   <div class="kv"><span>${t('c_borrower')}</span><b>${esc(c.borrower)}</b></div>
+   <div class="kv"><span>${t('c_amount')}</span><b class="num">${c.a}</b></div>
+   <div class="kv"><span>${t('c_date')}</span><span>${fdate(d.date)}</span></div>
+   <div class="kv"><span>${t('c_due')}</span><span>${d.due ? fdate(d.due) : t('c_nodue')}</span></div>
+   ${p ? `<div class="kv"><span>${t('c_paid')}</span><span class="num">${fmt(p)} ${d.cur}</span></div><div class="kv"><span>${t('c_left')}</span><b class="num">${fmt(left(d))} ${d.cur}</b></div>` : ''}
+   ${d.note ? `<div class="kv"><span>${t('c_note')}</span><span style="text-align:end">${esc(d.note)}</span></div>` : ''}
+   ${w ? `<div class="kv"><span>${t('witness')}</span><span>${esc(w.name)}${w.phone ? ` · <span dir="ltr">${esc(w.phone)}</span>` : ''}</span></div>` : ''}
+   <div class="c-signs"><div><span>${t('c_lender')}</span><i></i><small>${esc(c.lender)}</small></div><div><span>${t('c_borrower')}</span><i></i><small>${esc(c.borrower)}</small></div>${w ? `<div><span>${t('witness')}</span><i></i><small>${esc(w.name)}</small></div>` : ''}</div>
+   <div class="c-foot">${t('c_footer', { d: fdate(todayISO()) })}</div>
+  </div>
+  <div class="actions"><button class="primary" id="cprint">${t('c_print')}</button><a class="ghost wa" href="https://wa.me/${ph ? waNumber(ph) : ''}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">${t('c_wa')}</a></div>
+  <div style="font-size:12px;color:var(--muted);text-align:center">${t('c_print_hint')}</div>`);
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
 
 function openDetail(id, opts = {}) {
   const d = DB.debts[id]; if (!d || d.deleted) { close(); return; }
@@ -376,7 +617,16 @@ function openDetail(id, opts = {}) {
    <div class="kv"><span>${t('paid_so_far')}</span><span class="num">${fmt(p)} ${d.cur}</span></div>
    <div class="kv"><span>${t('date')}</span><span>${fdate(d.date)}</span></div>
    <div class="kv"><span>${t('due')}</span><span>${d.due ? fdate(d.due) : t('no_due')}</span></div>
-   ${d.note ? `<div class="kv"><span>${t('note')}</span><span style="text-align:end">${esc(d.note)}</span></div>` : ''}</div>
+   ${d.note ? `<div class="kv"><span>${t('note')}</span><span style="text-align:end">${esc(d.note)}</span></div>` : ''}
+   ${d.prio && d.prio !== 'normal' ? `<div class="kv"><span>${t('prio')}</span><span>${t('p_' + d.prio)}</span></div>` : ''}
+   ${d.inst > 0 ? `<div class="kv"><span>${t('inst_short')}</span><span>${t('inst_per', { a: `<span class="num">${fmt(d.inst)} ${d.cur}</span>`, n: Math.ceil(r / d.inst) })}</span></div>${nextPay(d) ? `<div class="kv"><span>${t('next_inst')}</span><span>${fdate(nextPay(d).date)}</span></div>` : ''}` : ''}
+   ${d.riba ? `<div class="kv"><span>${t('riba_tag')}</span><span class="tag riba">⚠️ ${t('riba_tag')}</span></div>${ISL() ? `<div class="warnbox">${t('riba_warn')}</div>` : ''}` : ''}
+   ${d.witness && d.witness.name ? `<div class="kv"><span>${t('witness')}</span><span>${esc(d.witness.name)}${d.witness.phone ? ` · <span dir="ltr">${esc(d.witness.phone)}</span>` : ''}</span></div>` : ''}</div>
+  ${ISL() && d.dir === 'in' && st.k === 'late' ? `<div class="card grace"><h3 lang="ar">${t('grace_h')}</h3><div style="font-size:13.5px;color:var(--muted)">${t('grace_p', { n: esc(per.name) })}</div>
+    <div class="actions"><button class="ghost" data-grace="${d.id}|w">${t('grace_w')}</button><button class="ghost" data-grace="${d.id}|m">${t('grace_m')}</button></div></div>` : ''}
+  ${ISL() ? `<div class="actions"><button class="ghost" data-contract="${d.id}">${t('contract_btn')}</button>${d.dir === 'in' && r > 0 ? `<button class="ghost sadaqa" data-sadaqa="${d.id}">${t('sadaqa_btn')}</button>` : ''}</div>` : ''}
+  ${opts.sadaqa ? `<div class="card sadaqa-box"><h3>${t('sadaqa_h')}</h3><div style="font-size:13.5px" lang="ar">${t('sadaqa_p')}</div>
+    <div class="amount-in"><input id="sqa" type="number" inputmode="decimal" min="0" step="any" value="${r}" aria-label="${t('amount')}"><button class="primary" data-sadaqayes="${d.id}">${t('sadaqa_do')}</button></div></div>` : ''}
   ${r > 0 ? `<div class="card"><h3>${d.dir === 'in' ? t('got_back') : t('paid_some')}</h3>
    <div class="amount-in"><input id="pa" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="${t('amount')}"><button class="ghost" data-full="${r}">${t('all_left')}</button></div>
    <div class="grid2"><input id="pd" type="date" value="${todayISO()}" aria-label="${t('date')}" style="border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px;font:inherit;color:var(--ink)">
@@ -384,7 +634,7 @@ function openDetail(id, opts = {}) {
    <button class="primary" data-pay="${d.id}">${t('record_pay')}</button></div>` : ''}
   <div class="card"><h3>${t('history')}</h3><div class="timeline">
    <div class="tl"><span class="dot"></span><div style="flex:1">${d.dir === 'in' ? t('you_lent') : t('you_borrowed')} <b class="num">${fmt(d.amount)} ${d.cur}</b><div style="color:var(--muted);font-size:12px">${fdate(d.date)}</div></div></div>
-   ${(d.pays || []).map(x => `<div class="tl"><span class="dot pay"></span><div style="flex:1">${t('paid_x')} <b class="num">${fmt(x.a)} ${d.cur}</b>${x.n ? ` · ${esc(x.n)}` : ''}<div style="color:var(--muted);font-size:12px">${fdate(x.d)}</div></div><button class="linkbtn danger" data-delpay="${d.id}|${x.id}" aria-label="${t('del_pay')}">✕</button></div>`).join('')}
+   ${(d.pays || []).map(x => `<div class="tl"><span class="dot pay"></span><div style="flex:1">${x.sadaqa ? t('sadaqa_x') : t('paid_x')} <b class="num">${fmt(x.a)} ${d.cur}</b>${x.n ? ` · ${esc(x.n)}` : ''}<div style="color:var(--muted);font-size:12px">${fdate(x.d)}</div></div><button class="linkbtn danger" data-delpay="${d.id}|${x.id}" aria-label="${t('del_pay')}">✕</button></div>`).join('')}
   </div></div>
   <div class="card"><h3>${t('receipt')}</h3>
    <div class="photos" id="photos">${(d.photos || []).map(ph => `<button class="ph" data-viewphoto="${ph.id}" aria-label="${t('view_photo')}"><img alt="" data-photo="${ph.id}"></button>`).join('')}
@@ -464,8 +714,10 @@ function fillFromText(txt) {
 function openAdd(pre = {}) {
   const e = pre.id ? DB.debts[pre.id] : null;
   const pp = e ? personOf(e) : pre.personId ? DB.people[pre.personId] : null;
-  const v = e || { kind: S.space === 'biz' ? 'biz' : 'perso', dir: 'in', amount: '', cur: DB.settings.cur, date: todayISO(), due: '', note: '' };
+  const v = e || { kind: S.space === 'biz' ? 'biz' : 'perso', dir: 'in', amount: '', cur: DB.settings.cur, date: todayISO(), due: '', note: '', prio: 'normal', inst: '', riba: false };
+  const pr = v.prio || 'normal';
   sheet(sheetHead(e ? t('edit_debt') : t('add_debt')) + `
+  ${e ? '' : `<button class="contact-btn" id="split">${t('t_split')}</button>`}
   ${e ? '' : `<div class="voice"><input id="voiceText" placeholder="${t('voice_ph')}" aria-label="${t('sentence')}"><button class="ghost" id="mic">${t('say')}</button></div>`}
   <div class="seg"><button class="in ${v.dir === 'in' ? 'on' : ''}" data-setdir="in">${t('dir_in')}</button><button class="out ${v.dir === 'out' ? 'on' : ''}" data-setdir="out">${t('dir_out')}</button></div>
   <div class="seg kind"><button class="perso ${v.kind !== 'biz' ? 'on' : ''}" data-setkind="perso">${t('perso')}</button><button class="biz ${v.kind === 'biz' ? 'on' : ''}" data-setkind="biz">${t('biz')}</button></div>
@@ -476,9 +728,16 @@ function openAdd(pre = {}) {
   <div class="field"><label for="fph">${t('phone_opt')}</label><input id="fph" type="tel" placeholder="+212 6…" dir="ltr" value="${esc(pp ? pp.phone || '' : '')}"></div>
   <div class="grid2"><div class="field"><label for="fd">${t('date')}</label><input id="fd" type="date" value="${esc(v.date)}"></div>
    <div class="field"><label for="fu">${t('due_opt')}</label><input id="fu" type="date" value="${esc(v.due || '')}"></div></div>
+  <div class="field"><label>${t('prio')}</label><div class="seg prio">${['high', 'normal', 'low'].map(k => `<button class="${k} ${pr === k ? 'on' : ''}" data-setprio="${k}">${t('p_' + k)}</button>`).join('')}</div></div>
+  <div class="field"><label for="fi">${t('inst')}</label><input id="fi" type="number" inputmode="decimal" min="0" step="any" placeholder="0" value="${esc(v.inst || '')}"></div>
+  <label class="check"><input type="checkbox" id="friba" ${v.riba ? 'checked' : ''}> ${t('riba_q')}</label>
+  <div class="warnbox" id="ribawarn" ${v.riba && ISL() ? '' : 'hidden'}>${t('riba_warn')}</div>
   <div class="field"><label for="fn">${t('note')}</label><textarea id="fn" rows="2" placeholder="${t('note_ph')}">${esc(v.note || '')}</textarea></div>
+  ${DB.settings.islamic || (v.witness && v.witness.name) ? `<div class="ayah"><div class="ar" lang="ar" dir="rtl">﴿يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا تَدَايَنتُم بِدَيْنٍ إِلَىٰ أَجَلٍ مُّسَمًّى فَاكْتُبُوهُ﴾</div><small>${t('ayah_ref')} · ${t('ayah_tr')}</small>
+   <div class="grid2"><div class="field"><label for="fw">${t('witness_name')}</label><input id="fw" autocomplete="off" value="${esc(v.witness ? v.witness.name || '' : '')}"></div>
+   <div class="field"><label for="fwp">${t('witness_phone')}</label><input id="fwp" type="tel" dir="ltr" placeholder="+212 6…" value="${esc(v.witness ? v.witness.phone || '' : '')}"></div></div></div>` : ''}
   <div id="err" class="danger" style="font-size:13px" role="alert"></div>
-  <button class="primary" id="save" data-eid="${e ? e.id : ''}" data-d="${v.dir}" data-k="${v.kind}">${e ? t('save_edit') : t('add')}</button>`);
+  <button class="primary" id="save" data-eid="${e ? e.id : ''}" data-d="${v.dir}" data-k="${v.kind}" data-p="${pr}">${e ? t('save_edit') : t('add')}</button>`);
 }
 
 async function pickContact() {
@@ -725,6 +984,29 @@ document.addEventListener('click', async e => {
     DB.settings.notify = !DB.settings.notify; touch('setting', DB.settings); render();
     toast(DB.settings.notify ? t('notif_on') : t('notif_off')); if (DB.settings.notify) maybeNotify(); return;
   }
+  if (b.id === 'tisl') { DB.settings.islamic = !DB.settings.islamic; touch('setting', DB.settings); render(); toast(DB.settings.islamic ? t('isl_on') : t('isl_off')); return; }
+  if (ds.contract) { openContract(ds.contract); return; }
+  if (b.id === 'plan') { openPlan(); return; }
+  if (b.id === 'budget') { openBudget(); return; }
+  if (b.id === 'zakat') { openZakat(); return; }
+  if (b.id === 'will') { openWill(); return; }
+  if (b.id === 'split') { openSplit(); return; }
+  if (ds.stmt) { openStatement(ds.stmt); return; }
+  if (b.id === 'duanext') { DB.meta.duaI = ((DB.meta.duaI ?? (Math.floor(Date.now() / 864e5) % DUAS.length)) + 1) % DUAS.length; save(); render(); return; }
+  if (b.id === 'istg') { const m = DB.meta.istighfar && DB.meta.istighfar.d === todayISO() ? DB.meta.istighfar : { d: todayISO(), n: 0 }; m.n++; DB.meta.istighfar = m; save(); if (navigator.vibrate) navigator.vibrate(12);
+    const ring = b.querySelector('.ring'); ring.style.setProperty('--p', Math.min(100, m.n)); ring.querySelector('b').textContent = m.n; b.querySelector('small').textContent = t('istighfar_p', { n: m.n }); if (m.n === 100) { b.classList.add('full'); toast(t('istighfar_done')); } return; }
+  if (ds.sadaqa) { openDetail(ds.sadaqa, { sadaqa: true }); setTimeout(() => { const el = document.querySelector('.sadaqa-box'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); return; }
+  if (ds.sadaqayes) { const d = DB.debts[ds.sadaqayes], a = Math.min(parseFloat($('sqa').value), left(d)); if (!(a > 0)) { toast(t('bad_amount')); return; }
+    d.pays = d.pays || []; d.pays.push({ id: uuid(), a, d: todayISO(), n: '', sadaqa: true, ts: Date.now() }); touch('debt', d); render(); openDetail(d.id); toast(t('sadaqa_done'), 4000); if (!left(d)) celebrate(true); return; }
+  if (ds.grace) { const [id, k] = ds.grace.split('|'), d = DB.debts[id], base = d.due && d.due > todayISO() ? d.due : todayISO(); d.due = k === 'w' ? addDays(base, 7) : addMonths(base, 1); touch('debt', d); render(); openDetail(d.id); toast(t('grace_done', { n: fdate(d.due) })); return; }
+  if (b.id === 'bprev' || b.id === 'bnext') { S.bm = addMonths(S.bm + '-01', b.id === 'bprev' ? -1 : 1).slice(0, 7); openBudget(true); return; }
+  if (ds.btype) { document.querySelectorAll('[data-btype]').forEach(x => x.classList.toggle('on', x === b)); S.btype = ds.btype; fillCats(); return; }
+  if (b.id === 'badd') { const a = parseFloat($('ba').value); if (!(a > 0)) { toast(t('bad_amount')); return; }
+    const B = DB.settings.budget = DB.settings.budget || []; B.push({ id: uuid(), m: S.bm, ty: S.btype || 'exp', c: $('bc').value, a, n: $('bn').value.trim() }); touch('setting', DB.settings); openBudget(true); return; }
+  if (ds.bdel) { DB.settings.budget = (DB.settings.budget || []).filter(x => x.id !== ds.bdel); touch('setting', DB.settings); openBudget(true); toast(t('b_deleted')); return; }
+  if (b.id === 'btoplan') { const bt = budgetTotals(S.bm); DB.settings.plan = Object.assign(DB.settings.plan || {}, { income: bt.inc, fixed: bt.exp, extra: '' }); touch('setting', DB.settings); openPlan(true); return; }
+  if (b.id === 'splitdo') { doSplit(); return; }
+  if (b.id === 'cprint') { document.body.classList.add('printing'); setTimeout(() => { window.print(); }, 50); return; }
   if (b.id === 'exportCsv') { exportCsv(); return; }
   if (b.id === 'exportJson') { exportJson(); return; }
   if (b.id === 'importJson') { $('importFile').click(); return; }
@@ -754,7 +1036,7 @@ document.addEventListener('click', async e => {
     d.pays.push({ id: uuid(), a: Math.min(a, left(d)), d: $('pd').value || todayISO(), n: $('pn').value.trim(), ts: Date.now() });
     d.pays.sort((x, y) => dayStart(x.d) - dayStart(y.d));
     touch('debt', d); render(); openDetail(d.id);
-    toast(left(d) ? t('pay_saved') : t('fully_paid')); return;
+    if (left(d)) toast(t('pay_saved')); else celebrate(); return;
   }
   if (ds.delpay) { const [did, pid] = ds.delpay.split('|'); const d = DB.debts[did]; d.pays = d.pays.filter(x => x.id !== pid); touch('debt', d); render(); openDetail(did); toast(t('pay_deleted')); return; }
   if (b.id === 'copymsg') {
@@ -768,6 +1050,7 @@ document.addEventListener('click', async e => {
   if (ds.edit) { openAdd({ id: ds.edit }); return; }
   // add / edit form
   if (ds.setdir) { document.querySelectorAll('[data-setdir]').forEach(x => x.classList.toggle('on', x === b)); $('save').dataset.d = ds.setdir; return; }
+  if (ds.setprio) { document.querySelectorAll('[data-setprio]').forEach(x => x.classList.toggle('on', x === b)); $('save').dataset.p = ds.setprio; return; }
   if (ds.setkind) { document.querySelectorAll('[data-setkind]').forEach(x => x.classList.toggle('on', x === b)); $('save').dataset.k = ds.setkind; return; }
   if (b.id === 'pick') { const c = await pickContact(); if (c) { if (c.name) $('fp').value = c.name; if (c.phone) $('fph').value = c.phone; } return; }
   if (b.id === 'save') {
@@ -775,17 +1058,25 @@ document.addEventListener('click', async e => {
     if (!(a > 0)) { err.textContent = t('err_amount'); $('fa').focus(); return; }
     if (!name) { err.textContent = t('err_name'); $('fp').focus(); return; }
     const p = upsertPerson(name, $('fph').value.trim());
-    const v = { kind: ds.k, dir: ds.d, amount: a, cur: $('fc').value, personId: p.id, date: $('fd').value || todayISO(), due: $('fu').value, note: $('fn').value.trim() };
+    const v = { kind: ds.k, dir: ds.d, amount: a, cur: $('fc').value, personId: p.id, date: $('fd').value || todayISO(), due: $('fu').value, note: $('fn').value.trim(), prio: ds.p || 'normal', inst: parseFloat($('fi').value) > 0 ? parseFloat($('fi').value) : 0, riba: $('friba').checked };
+    if ($('fw')) { const wn = $('fw').value.trim(), wp = $('fwp').value.trim(); v.witness = wn || wp ? { name: wn, phone: wp } : null; }
     if (ds.eid) { const d = Object.assign(DB.debts[ds.eid], v); touch('debt', d); render(); openDetail(d.id); toast(t('edit_saved')); }
     else { const d = Object.assign({ id: uuid(), pays: [], archived: false, created_at: Date.now() }, v); DB.debts[d.id] = d; touch('debt', d); close(); render(); toast(t('debt_added')); }
     return;
   }
 });
 document.addEventListener('input', e => {
+  if (['pin_', 'pfx', 'pex'].includes(e.target.id)) planCalc();
+  if (e.target.id === 'pin_' || e.target.id === 'pfx' || e.target.id === 'pex') { DB.settings.plan = { income: parseFloat($('pin_').value) || 0, fixed: parseFloat($('pfx').value) || 0, extra: $('pex').value }; clearTimeout(S.planT); S.planT = setTimeout(() => touch('setting', DB.settings), 800); }
+  if (e.target.closest && e.target.closest('#zkform')) zakatCalc();
+  if (e.target.id === 'sta' || e.target.id === 'stn') splitCalc();
   if (e.target.id === 'q') { S.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('q'); q.focus(); q.setSelectionRange(pos, pos); }
   if (e.target.id === 'fp') { const p = findPersonByName(e.target.value); if (p && p.phone && !$('fph').value) $('fph').value = p.phone; }
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'friba') { const w = $('ribawarn'); if (w) w.hidden = !(e.target.checked && ISL()); }
+  if (e.target.closest && e.target.closest('#zkform')) zakatCalc();
+  if (e.target.id === 'stme') splitCalc();
   if (e.target.id === 'cur') { DB.settings.cur = e.target.value; touch('setting', DB.settings); render(); }
   if (e.target.id === 'theme') { DB.settings.theme = e.target.value; touch('setting', DB.settings); applyTheme(); render(); }
   if (e.target.id === 'photoIn' && e.target.files[0]) { addPhoto(e.target.dataset.for, e.target.files[0]); e.target.value = ''; }
