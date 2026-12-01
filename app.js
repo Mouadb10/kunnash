@@ -869,6 +869,7 @@ if (cloudReady() && DB.meta.project !== CFG.SUPABASE_URL) {
 // ---------- Your Love link: debts with the partner show up in both apps ----------
 // Your Love keeps couple data in `items` (kind 'debt': {from: lender user id, amt, n, date, paid}); writes go through rpc save_items.
 const LOVE = { partner: null, me: null, checked: false };
+const ylPays = arr => arr.map((p, i) => ({ id: 'yl' + i + '-' + (p.d || ''), a: +p.a || 0, d: p.d || todayISO(), n: p.n || '', sadaqa: !!p.sadaqa, ts: i })).filter(p => p.a > 0);
 const partnerPid = () => { const id = DB.settings.partnerPid; return id && DB.people[id] && !DB.people[id].deleted ? id : null; };
 async function loveSync() {
   if (!sb || !S.user || LOVE.busy) return;
@@ -892,13 +893,17 @@ async function loveSync() {
         if (it.deleted || x.src === 'kunnash') continue;
         if (!pid) { if (people().length) continue; const p = upsertPerson(LOVE.partner.name, ''); DB.settings.partnerPid = p.id; touch('setting', DB.settings); pid = p.id; }  // wait until the user picks who the partner is
         const nd = { id: uuid(), personId: pid, dir: x.from === S.user.id ? 'in' : 'out', etype: x.t || 'loan', kind: 'perso', amount: +x.amt || 0, cur: 'MAD', date: x.date || todayISO(), due: '', note: x.n || '', pays: [], archived: false, created_at: Date.now(), prio: 'normal', inst: 0, riba: false, ylId: it.id };
-        if (x.paid) nd.pays.push({ id: uuid(), a: nd.amount, d: todayISO(), n: 'Your Love', ts: Date.now() });
+        if (Array.isArray(x.pays) && x.total) { nd.amount = +x.total; nd.pays = ylPays(x.pays); }
+        else if (x.paid) nd.pays.push({ id: uuid(), a: nd.amount, d: todayISO(), n: 'Your Love', ts: Date.now() });
+        if (x.cur) nd.cur = x.cur;
         DB.debts[nd.id] = nd; touch('debt', nd); nd.ylAt = nd.updated_at; changed = true; continue;
       }
       if ((it.updated_at || 0) <= (d.ylAt || 0)) continue;
       if (it.deleted) { if (!d.deleted) { d.deleted = true; touch('debt', d); d.ylAt = d.updated_at; changed = true; } continue; }
       const r = left(d);
-      if (x.paid && r > 0) d.pays = (d.pays || []).concat({ id: uuid(), a: r, d: todayISO(), n: 'Your Love', ts: Date.now() });
+      if (x.t) d.etype = x.t;
+      if (Array.isArray(x.pays) && x.total) { d.amount = +x.total; d.pays = ylPays(x.pays); if (x.paid && left(d) > 0) d.pays.push({ id: uuid(), a: left(d), d: todayISO(), n: 'Your Love', ts: Date.now() }); }
+      else if (x.paid && r > 0) d.pays = (d.pays || []).concat({ id: uuid(), a: r, d: todayISO(), n: 'Your Love', ts: Date.now() });
       else if (!x.paid && r === 0) { d.pays = []; d.amount = +x.amt || d.amount; }
       else if (!x.paid && +x.amt && +x.amt !== r) d.amount = paid(d) + (+x.amt);
       if (x.n != null && x.src !== 'kunnash') d.note = x.n;
