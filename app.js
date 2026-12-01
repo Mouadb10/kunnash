@@ -2,6 +2,7 @@
    and synced to Supabase (linked to the user's Google account) when signed in. */
 (() => {
 'use strict';
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
 
 // ---------- utils ----------
 const $ = id => document.getElementById(id);
@@ -86,7 +87,7 @@ async function shrinkImage(file, max = 1400) {
 async function photoURL(id) {
   let blob = await PH.get(id).catch(() => null);
   if (!blob && sb && S.user) {
-    const { data } = await sb.storage.from('receipts').download(`${S.user.id}/${id}.jpg`);
+    const { data } = await sb.storage.from(BUCKET).download(`${S.user.id}/${id}.jpg`);
     if (data) { blob = data; PH.put(id, data).catch(() => {}); }
   }
   return blob ? URL.createObjectURL(blob) : null;
@@ -355,6 +356,8 @@ function renderSettings() {
    <button class="row" id="exportJson"><div class="av">⧉</div><div class="mid"><div class="name">${t('backup')}</div><div class="meta">${t('backup_p')}</div></div></button>
    <button class="row" id="importJson"><div class="av">⤒</div><div class="mid"><div class="name">${t('restore')}</div><div class="meta">${t('restore_p')}</div></div></button>
   </div>
+  <div class="list"><div class="setrow" style="border:0;padding-bottom:4px"><b>${t('my_apps')}</b><small style="color:var(--muted)">${t('my_apps_p')}</small></div>
+   ${[['ميقات', 'Miqat', '#3D5AFE', 'م', 'https://mouadb10.github.io/miqat/', 'app_miqat'], ['Your Love', 'Your Love', '#C8102E', '♥', 'https://mouadb10.github.io/New-one/', 'app_love']].map(([ar, en, c, ic, u, k]) => `<a class="row" href="${u}" target="_blank" rel="noopener"><div class="av" style="background:${c};color:#fff">${ic}</div><div class="mid"><div class="name">${LANG === 'en' ? en : ar}</div><div class="meta">${t(k)}</div></div><span class="pill paid">${S.user ? t('linked') : t('open_app')}</span></a>`).join('')}</div>
   ${installCard()}
   <div style="text-align:center;color:var(--muted);font-size:12px">${t('version', { n: '2.0' })}</div>`;
 }
@@ -657,7 +660,7 @@ async function addPhoto(debtId, file) {
   try { await PH.put(id, blob); } catch (e) { toast(t('no_space')); return; }
   d.photos = (d.photos || []).concat({ id, at: Date.now() });
   touch('debt', d); openDetail(d.id); toast(t('photo_added'));
-  if (sb && S.user) sb.storage.from('receipts').upload(`${S.user.id}/${id}.jpg`, blob, { contentType: 'image/jpeg', upsert: true }).then(({ error }) => { if (error) console.warn('upload', error); });
+  if (sb && S.user) sb.storage.from(BUCKET).upload(`${S.user.id}/${id}.jpg`, blob, { contentType: 'image/jpeg', upsert: true }).then(({ error }) => { if (error) console.warn('upload', error); });
 }
 async function viewPhoto(debtId, id) {
   const u = await photoURL(id);
@@ -847,6 +850,26 @@ let sb = null;
 if (cloudReady()) {
   sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
 }
+// One Supabase project for all of Mouad's apps (Your Love, Miqat, Kunnash): same Google account, same data.
+const TBL = CFG.TABLE || 'kunnash_records', BUCKET = CFG.BUCKET || 'kunnash_receipts';
+// Moved to a new cloud project? Keep the phone's data and upload all of it there (instead of wiping it as a "different account").
+if (cloudReady() && DB.meta.project !== CFG.SUPABASE_URL) {
+  if (DB.meta.project || DB.meta.owner) {
+    DB.meta.lastPull = null; DB.meta.owner = null; DB.meta.photoMove = true;
+    Object.values(DB.people).forEach(p => DB.meta.dirty[p.id] = 'person');
+    Object.values(DB.debts).forEach(d => DB.meta.dirty[d.id] = 'debt');
+    DB.meta.dirty.settings = 'setting';
+  }
+  DB.meta.project = CFG.SUPABASE_URL; save();
+}
+async function movePhotos() {
+  if (!DB.meta.photoMove || !sb || !S.user) return;
+  for (const d of allDebts()) for (const ph of (d.photos || [])) {
+    const blob = await PH.get(ph.id).catch(() => null);
+    if (blob) await sb.storage.from(BUCKET).upload(`${S.user.id}/${ph.id}.jpg`, blob, { contentType: 'image/jpeg', upsert: true }).catch(() => {});
+  }
+  delete DB.meta.photoMove; save();
+}
 let syncTimer = null, syncing = false, syncAgain = false;
 function scheduleSync() { if (!sb || !S.user) return; clearTimeout(syncTimer); syncTimer = setTimeout(sync, 1200); }
 function setSync(s, msg = '') { S.sync = s; S.syncMsg = msg; const b = document.querySelector('.top .sync'); if (b) b.outerHTML = syncBadge(); if (S.tab === 'settings' && !sheetOpen) render(); }
@@ -874,7 +897,7 @@ async function sync() {
     // 1) pull what changed on other devices
     let from = 0, maxTs = DB.meta.lastPull;
     for (;;) {
-      let q = sb.from('records').select('id,type,data,updated_at,deleted,server_ts').order('server_ts', { ascending: true }).range(from, from + 999);
+      let q = sb.from(TBL).select('id,type,data,updated_at,deleted,server_ts').order('server_ts', { ascending: true }).range(from, from + 999);
       if (DB.meta.lastPull) q = q.gt('server_ts', DB.meta.lastPull);
       const { data, error } = await q;
       if (error) throw error;
@@ -893,12 +916,12 @@ async function sync() {
         return { id, user_id: S.user.id, type, data, updated_at: updated_at || Date.now(), deleted: !!deleted, _u: updated_at };
       }).filter(Boolean);
       if (!chunk.length) continue;
-      const { error } = await sb.from('records').upsert(chunk.map(({ _u, ...r }) => r), { onConflict: 'user_id,id' });
+      const { error } = await sb.from(TBL).upsert(chunk.map(({ _u, ...r }) => r), { onConflict: 'user_id,id' });
       if (error) throw error;
       chunk.forEach(r => { const now = r.type === 'debt' ? DB.debts[r.id] : r.type === 'person' ? DB.people[r.id] : DB.settings; if (now && now.updated_at === r._u) delete DB.meta.dirty[r.id]; });
     }
     DB.meta.lastPull = maxTs; save();
-    setSync('ok');
+    setSync('ok'); movePhotos();
     if (!sheetOpen) render();
   } catch (e) {
     console.error('sync', e);
@@ -960,7 +983,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'mic') { listen(); return; }
   if ('closeviewer' in ds) { b.closest('.viewer').remove(); return; }
   if (ds.viewphoto) { viewPhoto(document.getElementById('photoIn').dataset.for, ds.viewphoto); return; }
-  if (ds.delphoto) { const [did, pid] = ds.delphoto.split('|'); const d = DB.debts[did]; d.photos = (d.photos || []).filter(x => x.id !== pid); touch('debt', d); PH.del(pid); if (sb && S.user) sb.storage.from('receipts').remove([`${S.user.id}/${pid}.jpg`]); b.closest('.viewer').remove(); openDetail(did); toast(t('photo_deleted')); return; }
+  if (ds.delphoto) { const [did, pid] = ds.delphoto.split('|'); const d = DB.debts[did]; d.photos = (d.photos || []).filter(x => x.id !== pid); touch('debt', d); PH.del(pid); if (sb && S.user) sb.storage.from(BUCKET).remove([`${S.user.id}/${pid}.jpg`]); b.closest('.viewer').remove(); openDetail(did); toast(t('photo_deleted')); return; }
   if (b.id === 'tpin') { if (DB.meta.pin) { delete DB.meta.pin; save(); render(); toast(t('pin_off')); } else lockScreen('set'); return; }
   if (ds.lang) { LANG = ds.lang; DB.settings.lang = LANG; touch('setting', DB.settings); applyLang(); render(); return; }
   if (b.id === 'localonly') { DB.meta.localOnly = true; save(); S.gate = false; render(); return; }

@@ -427,6 +427,12 @@ window.KUNNASH_I18N = {
   split_do: ['زيد الديون', 'أضف الديون', 'Add the debts'],
   split_done: ['تزادو {n} ديون', 'أُضيفت {n} ديون', '{n} debts added'],
   split_err: ['دخل المبلغ وسمية وحدة على الأقل.', 'أدخل المبلغ واسمًا واحدًا على الأقل.', 'Enter the total and at least one name.'],
+  my_apps: ['التطبيقات ديالي', 'تطبيقاتي', 'My apps'],
+  my_apps_p: ['نفس حساب Google، نفس البيانات', 'نفس حساب Google ونفس البيانات', 'Same Google account, same data'],
+  app_miqat: ['تنظيم النهار على أوقات الصلاة', 'تنظيم اليوم حول الصلوات', 'Day planner around the prayers'],
+  app_love: ['التطبيق ديالك أنت ومراتك', 'تطبيقك أنت وزوجتك', 'You and your wife'],
+  linked: ['مربوط ✓', 'مرتبط ✓', 'Linked ✓'],
+  open_app: ['حل', 'افتح', 'Open'],
   print_btn: ['طبع / حفظ PDF', 'طباعة / حفظ PDF', 'Print / save as PDF'],
   share_wa: ['صيفط ف واتساب', 'أرسل عبر واتساب', 'Send on WhatsApp']
 };
