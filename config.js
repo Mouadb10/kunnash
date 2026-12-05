@@ -6,5 +6,7 @@ window.KUNNASH_CONFIG = {
   TABLE: "kunnash_records",
   BUCKET: "kunnash_receipts",
   // public key for push notifications (same as حب and ميقات; the private key lives only in Supabase secrets)
-  VAPID_PUBLIC_KEY: "BCJB7CHzvyzo_t9k0MomRXIMjqog3lsYnabasNuVTOV64YHqRo5dG-wnKp2FUOn41clpWHJvRAs0M0uC5DtLg1Y"
+  VAPID_PUBLIC_KEY: "BCJB7CHzvyzo_t9k0MomRXIMjqog3lsYnabasNuVTOV64YHqRo5dG-wnKp2FUOn41clpWHJvRAs0M0uC5DtLg1Y",
+  // donate sheet (same in ميقات, دين, حب): bank first, then Cash Plus, PayPal last under "other ways"
+  DONATE: { rib: "230590243919721101540043", cih: "2439197211015400", name: "معاذ البحيري", bank: "CIH Bank", cashplus: "0631519475", paypal: "Mouadbahiri0@gmail.com" }
 };

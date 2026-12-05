@@ -1,13 +1,13 @@
-// Texts of the app in 3 languages: [Darija, Arabic (فصحى), English]. Placeholders look like {n}.
+// Texts of the app: [Darija, Arabic (فصحى), English, Français (only some rows)]. Placeholders look like {n}.
 window.KUNNASH_I18N = {
   app: ['الكنّاش', 'الكنّاش', 'Kunnash'],
   // statuses
-  st_paid: ['تخلّص', 'مسدَّد', 'Paid'],
-  st_late: ['فات بـ {n} يوم', 'متأخر {n} يوم', '{n} days late'],
-  st_today: ['اليوم', 'اليوم', 'Today'],
-  st_tomorrow: ['غدا', 'غدًا', 'Tomorrow'],
-  st_soon: ['بقاو {n} أيام', 'بعد {n} أيام', 'In {n} days'],
-  st_open: ['مفتوح', 'مفتوح', 'Open'],
+  st_paid: ['تخلّص', 'مسدَّد', 'Paid', "Payé"],
+  st_late: ['فات بـ {n} يوم', 'متأخر {n} يوم', '{n} days late', "En retard de {n} jours"],
+  st_today: ['اليوم', 'اليوم', 'Today', "Aujourd'hui"],
+  st_tomorrow: ['غدا', 'غدًا', 'Tomorrow', "Demain"],
+  st_soon: ['بقاو {n} أيام', 'بعد {n} أيام', 'In {n} days', "Dans {n} jours"],
+  st_open: ['مفتوح', 'مفتوح', 'Open', "Ouvert"],
   // spaces & tags
   all: ['الكل', 'الكل', 'All'],
   perso: ['🏠 شخصي', '🏠 شخصي', '🏠 Personal'],
@@ -237,9 +237,9 @@ window.KUNNASH_I18N = {
   // notifications
   n_soon: ['{n} ديون الأجل ديالهم اليوم ولا غدا', '{n} ديون تستحق اليوم أو غدًا', '{n} debts due today or tomorrow'],
   n_late: ['{n} ديون فات الوقت ديالهم', '{n} ديون متأخرة', '{n} debts overdue'],
-  n_owes_you: ['{n} عليه ليك {a}', '{n} مدين لك بـ{a}', '{n} owes you {a}'],
-  push_ios: ['فالآيفون: حل دين من Safari، ضغط على ⬆️ مشاركة ← «Add to Home Screen»، حلو من الأيقونة ومن بعد شعل التنبيهات', 'في الآيفون: افتح دين من Safari، اضغط ⬆️ مشاركة ← «Add to Home Screen»، افتحه من الأيقونة ثم فعّل التنبيهات', 'On iPhone: open دين in Safari, tap ⬆️ Share → «Add to Home Screen», open it from the icon, then turn on notifications'],
-  n_you_owe: ['عليك لـ {n} {a}', 'عليك لـ{n} {a}', 'You owe {n} {a}'],
+  n_owes_you: ['{n} عليه ليك {a}', '{n} مدين لك بـ{a}', '{n} owes you {a}', "{n} vous doit {a}"],
+  push_ios: ['فالآيفون: حل دين من Safari، ضغط على ⬆️ مشاركة ← «Add to Home Screen»، حلو من الأيقونة ومن بعد شعل التنبيهات', 'في الآيفون: افتح دين من Safari، اضغط ⬆️ مشاركة ← «Add to Home Screen»، افتحه من الأيقونة ثم فعّل التنبيهات', 'On iPhone: open دين in Safari, tap ⬆️ Share → «Add to Home Screen», open it from the icon, then turn on notifications', "Sur iPhone : ouvrez دين dans Safari, touchez ⬆️ Partager → « Sur l'écran d'accueil », ouvrez-le depuis l'icône, puis activez les notifications"],
+  n_you_owe: ['عليك لـ {n} {a}', 'عليك لـ{n} {a}', 'You owe {n} {a}', "Vous devez {a} à {n}"],
   see: ['شوف', 'عرض', 'View'],
   // sync & account
   sync_failed: ['المزامنة ما خدماتش: {n}', 'فشلت المزامنة: {n}', 'Sync failed: {n}'],
@@ -450,4 +450,2333 @@ window.KUNNASH_I18N = {
   et_other: ['📌 حاجة أخرى', '📌 شيء آخر', '📌 Something else'],
   print_btn: ['طبع / حفظ PDF', 'طباعة / حفظ PDF', 'Print / save as PDF'],
   share_wa: ['صيفط ف واتساب', 'أرسل عبر واتساب', 'Send on WhatsApp']
+};
+
+// New texts of the redesign: written in Darija, translated as [Arabic, English, Français].
+window.DAYN_I18N = {
+"دين": [
+"دين",
+"Dayn",
+"Dayn"
+],
+"درهم": [
+"درهم",
+"MAD",
+"MAD"
+],
+"ما قدرتش نسجل ف التيليفون. شوف البلاصة.": [
+"تعذّر الحفظ في الهاتف. تحقّق من المساحة.",
+"Couldn't save on the phone. Check storage.",
+"Impossible d'enregistrer sur le téléphone. Vérifiez l'espace."
+],
+"تخلص": [
+"مسدَّد",
+"Paid",
+"Payé"
+],
+"متأخر": [
+"متأخر",
+"Late",
+"En retard"
+],
+"قريب": [
+"قريب",
+"Soon",
+"Bientôt"
+],
+"الآية": [
+"الآية",
+"verse",
+"verset"
+],
+"رواه": [
+"رواه",
+"Narrated by",
+"Rapporté par"
+],
+"بيزنس": [
+"أعمال",
+"Business",
+"Business"
+],
+"المزيد": [
+"المزيد",
+"More",
+"Plus"
+],
+"الرئيسية": [
+"الرئيسية",
+"Home",
+"Accueil"
+],
+"بيزنس جديد": [
+"نشاط جديد",
+"New business",
+"Nouveau business"
+],
+"دين ليا": [
+"دين لي",
+"Owed to me",
+"On me doit"
+],
+"هو عندو ليا الفلوس": [
+"هو مدين لي بالمال",
+"They owe me money",
+"Il/elle me doit de l'argent"
+],
+"دين عليا": [
+"دين عليّ",
+"I owe",
+"Je dois"
+],
+"أنا عندي ليه الفلوس": [
+"أنا مدين له بالمال",
+"I owe them money",
+"Je lui dois de l'argent"
+],
+"سلف": [
+"سلف",
+"Loan",
+"Prêt"
+],
+"عطيت ولا خديت فلوس": [
+"أعطيت أو أخذت مالًا",
+"Money given or taken",
+"Argent prêté ou emprunté"
+],
+"خدمة": [
+"عمل",
+"Work",
+"Travail"
+],
+"خدمة ما تخلصاتش": [
+"عمل لم يُدفع أجره",
+"Unpaid work",
+"Travail non payé"
+],
+"شرية بالكريدي": [
+"شراء بالدَّين",
+"Bought on credit",
+"Achat à crédit"
+],
+"شرا ولا شريت بلا ما يتخلص": [
+"اشترى أو اشتريت دون دفع",
+"Bought without paying yet",
+"Acheté sans payer encore"
+],
+"خلصة": [
+"فاتورة",
+"Bill",
+"Facture"
+],
+"خلّص فاتورة على شي حد": [
+"دفع فاتورة عن شخص",
+"Paid a bill for someone",
+"A payé une facture pour quelqu'un"
+],
+"حاجة أخرى": [
+"شيء آخر",
+"Something else",
+"Autre chose"
+],
+"كيمشي للأرشيف، برا الحساب": [
+"يذهب إلى الأرشيف، خارج الحساب",
+"Goes to the archive, out of totals",
+"Va aux archives, hors totaux"
+],
+"بحال الوالد ولا الخو، برا الحساب": [
+"مثل الوالد أو الأخ، خارج الحساب",
+"Like a parent or brother, out of totals",
+"Comme un parent ou un frère, hors totaux"
+],
+"كيدخل فالحساب": [
+"يدخل في الحساب",
+"Counts in totals",
+"Compte dans les totaux"
+],
+"شخصي": [
+"شخصي",
+"Personal",
+"Personnel"
+],
+"حياتي العادية": [
+"حياتي العادية",
+"My everyday life",
+"Ma vie de tous les jours"
+],
+"الأهمية": [
+"الأهمية",
+"Priority",
+"Priorité"
+],
+"المستعجل هو الأول": [
+"المستعجل أولًا",
+"Urgent first",
+"Urgent d'abord"
+],
+"التاريخ": [
+"التاريخ",
+"Date",
+"Date"
+],
+"القريب هو الأول": [
+"الأقرب أولًا",
+"Soonest first",
+"Le plus proche d'abord"
+],
+"المبلغ": [
+"المبلغ",
+"Amount",
+"Montant"
+],
+"الكبير هو الأول": [
+"الأكبر أولًا",
+"Largest first",
+"Le plus grand d'abord"
+],
+"واش غادي يخلص": [
+"هل سيسدّد؟",
+"Will they pay?",
+"Va-t-il payer ?"
+],
+"لي غادي يخلص هو الأول": [
+"الأرجح سدادًا أولًا",
+"Most likely to pay first",
+"Les plus sûrs d'abord"
+],
+"ما مربوطش": [
+"غير مرتبط",
+"Not linked",
+"Non lié"
+],
+"التنبيهات": [
+"التنبيهات",
+"Notifications",
+"Notifications"
+],
+"ليك عند الناس": [
+"لك عند الناس",
+"Owed to you",
+"On vous doit"
+],
+"عليك": [
+"عليك",
+"You owe",
+"Vous devez"
+],
+"عملات أخرى:": [
+"عملات أخرى:",
+"Other currencies:",
+"Autres devises :"
+],
+"تخلص {p}% من كل الديون": [
+"سُدِّد {p}% من كل الديون",
+"{p}% of all debts paid",
+"{p}% de toutes les dettes payées"
+],
+"كتشوف كلشي، حتى الديون الطويلة · خبيهم": [
+"تعرض كل شيء، حتى الديون المؤجلة · إخفاؤها",
+"Showing everything, even long-term debts · hide them",
+"Tout est affiché, même les dettes à long terme · les masquer"
+],
+"{n} ديون \"حتى من بعد\" ما داخلينش ف الحساب · بينهم": [
+"{n} ديون مؤجلة غير داخلة في الحساب · إظهارها",
+"{n} long-term debts not counted · show them",
+"{n} dettes à long terme non comptées · les afficher"
+],
+"مرحبا ف دين": [
+"مرحبًا بك في دين",
+"Welcome to Dayn",
+"Bienvenue dans Dayn"
+],
+"زيد أول دين بالزر + لتحت، ولا قولو بالصوت.": [
+"أضف أول دين بالزر + في الأسفل، أو قُله بصوتك.",
+"Add your first debt with the + button below, or say it out loud.",
+"Ajoutez votre première dette avec le bouton + en bas, ou dites-la à voix haute."
+],
+"زيد أول دين": [
+"أضف أول دين",
+"Add your first debt",
+"Ajouter votre première dette"
+],
+"أدعية اليوم": [
+"أدعية اليوم",
+"Today's du'a",
+"Les invocations du jour"
+],
+"قريتي {a} من {b} اليوم": [
+"قرأت {a} من {b} اليوم",
+"You read {a} of {b} today",
+"Vous avez lu {a} sur {b} aujourd'hui"
+],
+"هاد الدعاء قريتيه {n} مرات فالمجموع": [
+"قرأت هذا الدعاء {n} مرات في المجموع",
+"You've read this du'a {n} times in total",
+"Vous avez lu cette invocation {n} fois au total"
+],
+"قريتو": [
+"قرأته",
+"I read it",
+"Lu"
+],
+"الاستغفار": [
+"الاستغفار",
+"Istighfar",
+"Istighfar"
+],
+"أستغفر الله وأتوب إليه": [
+"أستغفر الله وأتوب إليه",
+"Astaghfirullah wa atubu ilayh",
+"Astaghfirullah wa atoubou ilayh"
+],
+"اليوم": [
+"اليوم",
+"Today",
+"Aujourd'hui"
+],
+"خلصتي كل الديون القريبة لي عليك": [
+"سدّدت كل الديون القريبة التي عليك",
+"You've paid all your near-term debts",
+"Vous avez payé toutes vos dettes proches"
+],
+"دابا وقت الديون \"حتى من بعد\":": [
+"الآن وقت الديون المؤجلة:",
+"Now it's time for the long-term debts:",
+"C'est maintenant le tour des dettes à long terme :"
+],
+"شوف الأرشيف": [
+"عرض الأرشيف",
+"View archive",
+"Voir les archives"
+],
+"الديون المفتوحة": [
+"الديون المفتوحة",
+"Open debts",
+"Dettes ouvertes"
+],
+"رتّب": [
+"ترتيب",
+"Sort",
+"Trier"
+],
+"قلّب": [
+"بحث",
+"Search",
+"Rechercher"
+],
+"رتّب حسب": [
+"ترتيب حسب",
+"Sort by",
+"Trier par"
+],
+"قلّب: سمية، مبلغ، ملاحظة، تيليفون…": [
+"ابحث: اسم، مبلغ، ملاحظة، هاتف…",
+"Search: name, amount, note, phone…",
+"Rechercher : nom, montant, note, téléphone…"
+],
+"سد": [
+"إغلاق",
+"Close",
+"Fermer"
+],
+"ما كاين والو. الحمد لله.": [
+"لا شيء. الحمد لله.",
+"Nothing here. Alhamdulillah.",
+"Rien du tout. Alhamdoulillah."
+],
+"الكل": [
+"الكل",
+"All",
+"Tout"
+],
+"شخصي وكل البيزنسات": [
+"الشخصي وكل الأنشطة",
+"Personal and all businesses",
+"Personnel et tous les business"
+],
+"الديون": [
+"الديون",
+"Debts",
+"Dettes"
+],
+"ليك": [
+"لك",
+"Owed to you",
+"On vous doit"
+],
+"شنو بغيتي تشوف؟": [
+"ماذا تريد أن ترى؟",
+"What do you want to see?",
+"Que voulez-vous voir ?"
+],
+"مجموع لي ليك": [
+"مجموع ما لك",
+"Total owed to you",
+"Total qu'on vous doit"
+],
+"مجموع لي عليك": [
+"مجموع ما عليك",
+"Total you owe",
+"Total que vous devez"
+],
+"{n} ديون": [
+"{n} ديون",
+"{n} debts",
+"{n} dettes"
+],
+"ما كاين والو هنا.": [
+"لا شيء هنا.",
+"Nothing here.",
+"Rien ici."
+],
+"تخلصو": [
+"مسدّدة",
+"Paid",
+"Payées"
+],
+"الديون \"حتى من بعد\" و\"صعيب يرجعو\" والمؤرشفين كاينين ف الأرشيف.": [
+"الديون المؤجلة و«صعبة الاسترجاع» والمؤرشفة موجودة في الأرشيف.",
+"Long-term, hard-to-recover and archived debts are in the archive.",
+"Les dettes à long terme, difficiles à récupérer et archivées sont dans les archives."
+],
+"{n} معاملات": [
+"{n} معاملات",
+"{n} transactions",
+"{n} transactions"
+],
+"{n} أشخاص": [
+"{n} أشخاص",
+"{n} people",
+"{n} personnes"
+],
+"الناس": [
+"الناس",
+"People",
+"Personnes"
+],
+"قلب بالسمية ولا التيليفون…": [
+"ابحث بالاسم أو الهاتف…",
+"Search by name or phone…",
+"Rechercher par nom ou téléphone…"
+],
+"اللائحة": [
+"القائمة",
+"List",
+"Liste"
+],
+"ما كاين حتى واحد هنا. ف صفحة الشخص تقدر تبدل اللائحة ديالو.": [
+"لا أحد هنا. يمكنك تغيير قائمة الشخص من صفحته.",
+"Nobody here. You can change a person's list from their page.",
+"Personne ici. Vous pouvez changer la liste d'une personne depuis sa page."
+],
+"ملي تزيد دين، الشخص كيتزاد هنا بوحدو.": [
+"عند إضافة دين، يُضاف الشخص هنا تلقائيًا.",
+"When you add a debt, the person is added here automatically.",
+"Quand vous ajoutez une dette, la personne apparaît ici automatiquement."
+],
+"سامحتي (صدقة)": [
+"سامحت (صدقة)",
+"Forgiven (sadaqa)",
+"Pardonné (sadaqa)"
+],
+"كيتسالك": [
+"يدين لك",
+"Owes you",
+"Vous doit"
+],
+"كتسالو": [
+"تدين له",
+"You owe them",
+"Vous lui devez"
+],
+"ما بيناتكم والو": [
+"لا شيء بينكما",
+"Nothing between you",
+"Rien entre vous"
+],
+"السمية": [
+"الاسم",
+"Name",
+"Nom"
+],
+"التيليفون": [
+"الهاتف",
+"Phone",
+"Téléphone"
+],
+"ختار من الكونطاكت": [
+"اختر من جهات الاتصال",
+"Pick from contacts",
+"Choisir dans les contacts"
+],
+"سجل": [
+"حفظ",
+"Save",
+"Enregistrer"
+],
+"عيط": [
+"اتصال",
+"Call",
+"Appeler"
+],
+"واتساب": [
+"واتساب",
+"WhatsApp",
+"WhatsApp"
+],
+"زيد التيليفون": [
+"أضف الهاتف",
+"Add phone",
+"Ajouter le téléphone"
+],
+"هادي {n} ف حب؟ اربطها": [
+"هل هذه {n} في حب؟ اربطها",
+"Is this {n} in Hob? Link them",
+"Est-ce {n} dans Hob ? Les lier"
+],
+"ضغطة وحدة على أي حاجة كتبدلها. المبلغ كتكتبو نيشان.": [
+"نقرة واحدة على أي شيء لتغييره. المبلغ تكتبه مباشرة.",
+"Tap anything once to change it. Type the amount directly.",
+"Touchez un élément pour le modifier. Le montant se tape directement."
+],
+"المبلغ الأصلي": [
+"المبلغ الأصلي",
+"Original amount",
+"Montant initial"
+],
+"خلص {a} · باقي {b}": [
+"سُدِّد {a} · الباقي {b}",
+"Paid {a} · {b} left",
+"Payé {a} · reste {b}"
+],
+"الأجل": [
+"الأجل",
+"Due date",
+"Échéance"
+],
+"واش غادي يخلص؟": [
+"هل سيسدّد؟",
+"Will they pay?",
+"Va-t-il payer ?"
+],
+"إمتى؟": [
+"متى؟",
+"When?",
+"Quand ?"
+],
+"شخصي ولا خدمة؟": [
+"شخصي أم عمل؟",
+"Personal or business?",
+"Personnel ou business ?"
+],
+"تخلص كامل": [
+"سُدِّد كاملًا",
+"Fully paid",
+"Entièrement payé"
+],
+"التفاصيل": [
+"التفاصيل",
+"Details",
+"Détails"
+],
+"دين جديد مع {n}": [
+"دين جديد مع {n}",
+"New debt with {n}",
+"Nouvelle dette avec {n}"
+],
+"كل المعاملات بيناتكم": [
+"كل المعاملات بينكما",
+"All transactions between you",
+"Toutes les transactions entre vous"
+],
+"بدل السمية ولا التيليفون": [
+"غيّر الاسم أو الهاتف",
+"Change name or phone",
+"Modifier le nom ou le téléphone"
+],
+"متأكد؟ مسح": [
+"متأكد؟ احذف",
+"Sure? Delete",
+"Sûr ? Supprimer"
+],
+"مسح الشخص": [
+"حذف الشخص",
+"Delete person",
+"Supprimer la personne"
+],
+"غادي يتمسحو حتى {n} ديون ديالو.": [
+"ستُحذف أيضًا {n} من ديونه.",
+"{n} of their debts will be deleted too.",
+"{n} de ses dettes seront aussi supprimées."
+],
+"الإحصائيات": [
+"الإحصائيات",
+"Statistics",
+"Statistiques"
+],
+"آخر 6 شهور، شخصي ولا خدمة": [
+"آخر 6 أشهر، شخصي أو عمل",
+"Last 6 months, personal or business",
+"6 derniers mois, personnel ou business"
+],
+"خطة الخلاص": [
+"خطة السداد",
+"Payoff plan",
+"Plan de remboursement"
+],
+"إمتى تكون بلا ديون": [
+"متى تتخلص من الديون",
+"When you'll be debt-free",
+"Quand vous serez sans dettes"
+],
+"الميزانية": [
+"الميزانية",
+"Budget",
+"Budget"
+],
+"المدخول، المصاريف، والحوايج لي كتجمع ليهم": [
+"الدخل والمصاريف وما تدّخر له",
+"Income, expenses and savings goals",
+"Revenus, dépenses et objectifs d'épargne"
+],
+"قسم الفاتورة": [
+"تقسيم الفاتورة",
+"Split a bill",
+"Partager une facture"
+],
+"قسم مبلغ على بزاف ديال الناس": [
+"قسّم مبلغًا على عدة أشخاص",
+"Split an amount between several people",
+"Répartir un montant entre plusieurs personnes"
+],
+"الزكاة": [
+"الزكاة",
+"Zakat",
+"Zakat"
+],
+"حساب الزكاة مع الديون": [
+"حساب الزكاة مع الديون",
+"Zakat calculation with debts",
+"Calcul de la zakat avec les dettes"
+],
+"الوصية": [
+"الوصية",
+"Will",
+"Testament"
+],
+"رسالة مرتبة لأهلك": [
+"رسالة مرتّبة لأهلك",
+"A clear letter for your family",
+"Une lettre claire pour votre famille"
+],
+"الأرشيف": [
+"الأرشيف",
+"Archive",
+"Archives"
+],
+"الطويلة، صعيب يرجعو، والمؤرشفين": [
+"المؤجلة، الصعبة الاسترجاع، والمؤرشفة",
+"Long-term, hard to recover, and archived",
+"À long terme, difficiles à récupérer, archivées"
+],
+"الإعدادات": [
+"الإعدادات",
+"Settings",
+"Paramètres"
+],
+"اللغة، الإشعارات، تطبيقاتي": [
+"اللغة، التنبيهات، تطبيقاتي",
+"Language, notifications, my apps",
+"Langue, notifications, mes applis"
+],
+"ساهم فاستمرار التطبيقات": [
+"ساهم في استمرار التطبيقات",
+"Help keep the apps going",
+"Aidez à faire vivre les applis"
+],
+"بلا إشهارات، بفضل دعمكم": [
+"بلا إعلانات، بفضل دعمكم",
+"No ads, thanks to your support",
+"Sans publicité, grâce à votre soutien"
+],
+"تبرّع": [
+"تبرّع",
+"Donate",
+"Faire un don"
+],
+"آخر 6 شهور": [
+"آخر 6 أشهر",
+"Last 6 months",
+"6 derniers mois"
+],
+"سلفت": [
+"أقرضت",
+"Lent",
+"Prêté"
+],
+"تسلفت": [
+"اقترضت",
+"Borrowed",
+"Emprunté"
+],
+"رجعو ليك من لي سلفتي": [
+"استرجعت مما أقرضت",
+"Recovered from what you lent",
+"Récupéré sur vos prêts"
+],
+"ديون مفتوحة": [
+"ديون مفتوحة",
+"Open debts",
+"Dettes ouvertes"
+],
+"متأخرين": [
+"متأخرة",
+"Late",
+"En retard"
+],
+"صعيب يرجعو": [
+"صعبة الاسترجاع",
+"Hard to recover",
+"Difficiles à récupérer"
+],
+"كتر واحد عندو ليك": [
+"أكثر من يدين لك",
+"Who owes you most",
+"Qui vous doit le plus"
+],
+"شحال تقدر تعطي كل شهر للديون، ونوريك إمتى تكون بلا ديون.": [
+"كم تستطيع أن تدفع كل شهر للديون، ونريك متى تتخلص منها.",
+"How much you can pay each month toward debts, and we'll show when you'll be debt-free.",
+"Combien vous pouvez payer chaque mois, et on vous montre quand vous serez sans dettes."
+],
+"المدخول ف الشهر": [
+"الدخل الشهري",
+"Monthly income",
+"Revenu mensuel"
+],
+"المصاريف الثابتة": [
+"المصاريف الثابتة",
+"Fixed expenses",
+"Dépenses fixes"
+],
+"ولا شحال بغيتي تعطي بالضبط (اختياري)": [
+"أو كم تريد أن تدفع بالضبط (اختياري)",
+"Or exactly how much you want to pay (optional)",
+"Ou combien vous voulez payer exactement (facultatif)"
+],
+"لي غادي يمشي للديون": [
+"ما سيذهب للديون",
+"Goes to debts",
+"Va aux dettes"
+],
+"الشهر لي فات": [
+"الشهر الماضي",
+"Previous month",
+"Mois précédent"
+],
+"الشهر الجاي": [
+"الشهر القادم",
+"Next month",
+"Mois suivant"
+],
+"باقي": [
+"الباقي",
+"Left",
+"Reste"
+],
+"من {a}": [
+"من {a}",
+"of {a}",
+"sur {a}"
+],
+"زيد المدخول ديال هاد الشهر باش نحسبو.": [
+"أضف دخل هذا الشهر لنحسب.",
+"Add this month's income so we can calculate.",
+"Ajoutez le revenu de ce mois pour calculer."
+],
+"باقي قليل. شوف شي مصروف تقدر تنقصو.": [
+"بقي القليل. انظر في مصروف يمكنك تقليله.",
+"Not much left. Look for an expense you can cut.",
+"Il reste peu. Cherchez une dépense à réduire."
+],
+"إلا خبيتي {a} (20%)، تقدر تزيدها للديون ولا للحوايج.": [
+"إن ادّخرت {a} (20%)، يمكنك إضافتها للديون أو للأهداف.",
+"If you save {a} (20%), you can put it toward debts or goals.",
+"Si vous épargnez {a} (20 %), vous pouvez l'ajouter aux dettes ou aux objectifs."
+],
+"استعمل هاد الأرقام ف خطة الخلاص": [
+"استعمل هذه الأرقام في خطة السداد",
+"Use these numbers in the payoff plan",
+"Utiliser ces chiffres dans le plan"
+],
+"مسح": [
+"حذف",
+"Delete",
+"Supprimer"
+],
+"مصروف": [
+"مصروف",
+"Expense",
+"Dépense"
+],
+"مدخول": [
+"دخل",
+"Income",
+"Revenu"
+],
+"الصنف": [
+"الصنف",
+"Category",
+"Catégorie"
+],
+"ملاحظة": [
+"ملاحظة",
+"Note",
+"Note"
+],
+"زيد": [
+"أضف",
+"Add",
+"Ajouter"
+],
+"حوايج كنجمع ليهم": [
+"أشياء أدّخر لها",
+"Things I'm saving for",
+"Mes objectifs d'épargne"
+],
+"مشترك مع {n}": [
+"مشترك مع {n}",
+"Shared with {n}",
+"Partagé avec {n}"
+],
+"مشترك": [
+"مشترك",
+"Shared",
+"Partagé"
+],
+"ديالي": [
+"خاص بي",
+"Mine",
+"À moi"
+],
+"مثلا: تيليفون جديد، عمرة، فرن للدار…": [
+"مثلًا: هاتف جديد، عمرة، فرن للبيت…",
+"E.g. a new phone, Umrah, an oven…",
+"Ex. : nouveau téléphone, Omra, un four…"
+],
+"حاجة جديدة…": [
+"شيء جديد…",
+"Something new…",
+"Nouvel objectif…"
+],
+"الثمن": [
+"الثمن",
+"Price",
+"Prix"
+],
+"ديال شكون؟": [
+"لمن؟",
+"Whose?",
+"À qui ?"
+],
+"زيد حاجة": [
+"أضف شيئًا",
+"Add a goal",
+"Ajouter un objectif"
+],
+"خلصتي على الجماعة؟ كتب المبلغ والسميات، وكل واحد كيتزاد عليه الدين ديالو.": [
+"دفعت عن المجموعة؟ اكتب المبلغ والأسماء، ويُضاف لكل واحد دينه.",
+"Paid for the group? Enter the amount and names, and each person gets their debt.",
+"Vous avez payé pour le groupe ? Saisissez le montant et les noms, chacun reçoit sa dette."
+],
+"المبلغ الكامل": [
+"المبلغ الكامل",
+"Total amount",
+"Montant total"
+],
+"السميات (وحدة ف كل سطر)": [
+"الأسماء (اسم في كل سطر)",
+"Names (one per line)",
+"Noms (un par ligne)"
+],
+"أنا معاهم ف القسمة": [
+"أنا معهم في القسمة",
+"Include me in the split",
+"Je fais partie du partage"
+],
+"على أشنو؟ (عشا، كادو…)": [
+"على ماذا؟ (عشاء، هدية…)",
+"What for? (dinner, gift…)",
+"Pour quoi ? (dîner, cadeau…)"
+],
+"كل واحد": [
+"لكل واحد",
+"Each",
+"Chacun"
+],
+"زيد الديون": [
+"أضف الديون",
+"Add the debts",
+"Ajouter les dettes"
+],
+"الديون لي ترجى ترجع كتدخل ف الزكاة، ولي عليك كتنقص.": [
+"الديون المرجوّة تدخل في الزكاة، والتي عليك تُنقص.",
+"Debts you expect back count toward zakat; debts you owe are subtracted.",
+"Les créances recouvrables comptent dans la zakat ; vos dettes sont déduites."
+],
+"الفلوس لي عندك (كاش + بنك)": [
+"المال الذي عندك (نقد + بنك)",
+"Money you have (cash + bank)",
+"Votre argent (espèces + banque)"
+],
+"قيمة الذهب والفضة": [
+"قيمة الذهب والفضة",
+"Value of gold and silver",
+"Valeur de l'or et de l'argent"
+],
+"ديون ليك وترجى ترجع": [
+"ديون لك مرجوّة",
+"Debts owed to you, expected back",
+"Créances recouvrables"
+],
+"نقص الديون لي عليا": [
+"أنقِص الديون التي عليّ",
+"Subtract the debts I owe",
+"Déduire mes dettes"
+],
+"ثمن غرام الذهب اليوم": [
+"ثمن غرام الذهب اليوم",
+"Today's price of 1 g of gold",
+"Prix du gramme d'or aujourd'hui"
+],
+"حتى من بعد": [
+"مؤجَّل",
+"Long-term",
+"À long terme"
+],
+"ماشي داخلين ف الحساب الكبير. غادي نفكروك بيهم ملي تخلص الديون الأخرى.": [
+"غير داخلة في الحساب الكبير. سنذكّرك بها عندما تسدّد الديون الأخرى.",
+"Not in the main totals. We'll remind you once the other debts are paid.",
+"Hors des totaux principaux. On vous les rappellera une fois les autres dettes payées."
+],
+"والو": [
+"لا شيء",
+"Nothing",
+"Rien"
+],
+"خارجين من الحساب باش تبقى مرتاح. تقدر تسامح فيهم.": [
+"خارج الحساب لتبقى مرتاحًا. يمكنك أن تسامح فيها.",
+"Out of the totals so you can rest easy. You can forgive them.",
+"Hors des totaux pour votre tranquillité. Vous pouvez les pardonner."
+],
+"سامح": [
+"سامِح",
+"Forgive",
+"Pardonner"
+],
+"مؤرشفين": [
+"مؤرشفة",
+"Archived",
+"Archivées"
+],
+"الشاهد": [
+"الشاهد",
+"Witness",
+"Témoin"
+],
+"وصيتي لأهلي": [
+"وصيتي لأهلي",
+"My will for my family",
+"Mon testament pour ma famille"
+],
+"ديون عليا، خلصوها": [
+"ديون عليّ، اقضوها",
+"Debts I owe, please pay them",
+"Dettes que je dois, réglez-les"
+],
+"ديون ليا عند الناس": [
+"ديون لي عند الناس",
+"Debts owed to me",
+"Ce que l'on me doit"
+],
+"وصيتي لأهلي، كتبتها وأنا بكامل وعيي": [
+"وصيتي لأهلي، كتبتها وأنا بكامل وعيي",
+"My will for my family, written in full awareness",
+"Mon testament pour ma famille, écrit en pleine conscience"
+],
+"إلى أهلي العزاز، هادي الأمور لي فذمتي، وأرجو منكم تقضيوها عليا قبل أي حاجة أخرى:": [
+"إلى أهلي الأعزاء، هذه الأمور التي في ذمتي، وأرجو منكم قضاءها عني قبل أي شيء آخر:",
+"To my dear family, these are the debts I carry; please settle them for me before anything else:",
+"À ma chère famille, voici les dettes que je porte ; réglez-les pour moi avant toute autre chose :"
+],
+"والو، الحمد لله": [
+"لا شيء، الحمد لله",
+"Nothing, alhamdulillah",
+"Rien, alhamdoulillah"
+],
+"طالبوهم بلطف، ولا سامحوهم إلا كانو محتاجين.": [
+"طالبوهم بلطف، أو سامحوهم إن كانوا محتاجين.",
+"Ask them gently, or forgive them if they're in need.",
+"Demandez-leur avec douceur, ou pardonnez-leur s'ils sont dans le besoin."
+],
+"زيد كلمة لأهلك (اختياري)…": [
+"أضف كلمة لأهلك (اختياري)…",
+"Add a note for your family (optional)…",
+"Ajoutez un mot pour votre famille (facultatif)…"
+],
+"سامحوني، وادعيو ليا بالرحمة.": [
+"سامحوني، وادعوا لي بالرحمة.",
+"Forgive me, and pray for mercy upon me.",
+"Pardonnez-moi, et priez pour moi."
+],
+"طبع": [
+"طباعة",
+"Print",
+"Imprimer"
+],
+"بارطاجي ف واتساب": [
+"شارك عبر واتساب",
+"Share on WhatsApp",
+"Partager sur WhatsApp"
+],
+"الإشعارات": [
+"التنبيهات",
+"Notifications",
+"Notifications"
+],
+"قليلة ومفيدة: كتوصلك حتى والتطبيق مسدود.": [
+"قليلة ومفيدة: تصلك حتى والتطبيق مغلق.",
+"Few and useful: they reach you even when the app is closed.",
+"Peu nombreuses et utiles : elles arrivent même app fermée."
+],
+"شعل الإشعارات": [
+"فعّل التنبيهات",
+"Turn on notifications",
+"Activer les notifications"
+],
+"خاص تقبل الإشعارات ف التيليفون": [
+"يجب قبول التنبيهات في الهاتف",
+"You need to allow notifications on the phone",
+"Autorisez les notifications sur le téléphone"
+],
+"هاد التيليفون ما كيدعمش الإشعارات": [
+"هذا الهاتف لا يدعم التنبيهات",
+"This phone doesn't support notifications",
+"Ce téléphone ne prend pas en charge les notifications"
+],
+"قبل الأجل": [
+"قبل الأجل",
+"Before the due date",
+"Avant l'échéance"
+],
+"نهار الأجل": [
+"يوم الأجل",
+"On the due date",
+"Le jour de l'échéance"
+],
+"نهار قبل": [
+"قبل يوم",
+"1 day before",
+"1 jour avant"
+],
+"3 أيام قبل": [
+"قبل 3 أيام",
+"3 days before",
+"3 jours avant"
+],
+"سيمانة قبل": [
+"قبل أسبوع",
+"1 week before",
+"1 semaine avant"
+],
+"الساعة ديال التذكير": [
+"ساعة التذكير",
+"Reminder time",
+"Heure du rappel"
+],
+"ملي يتأخر شي دين": [
+"عندما يتأخر دين",
+"When a debt is late",
+"Quand une dette est en retard"
+],
+"من بعد 3 أيام و10 أيام، ماشي كل نهار": [
+"بعد 3 أيام و10 أيام، لا كل يوم",
+"After 3 and 10 days, not every day",
+"Après 3 et 10 jours, pas tous les jours"
+],
+"هكا كيبان:": [
+"هكذا يظهر:",
+"This is how it looks:",
+"Voici à quoi ça ressemble :"
+],
+"ياسين خاصو يرجع ليك 900 درهم غدا.": [
+"ياسين يجب أن يردّ لك 900 درهم غدًا.",
+"Yassine should pay you back 900 MAD tomorrow.",
+"Yassine doit vous rendre 900 MAD demain."
+],
+"بلا حساب": [
+"بلا حساب",
+"No account",
+"Sans compte"
+],
+"متزامن": [
+"متزامن",
+"Synced",
+"Synchronisé"
+],
+"نفس الحساب فكل التطبيقات": [
+"نفس الحساب في كل التطبيقات",
+"Same account in all the apps",
+"Le même compte dans toutes les applis"
+],
+"البيانات غير ف هاد التيليفون": [
+"البيانات في هذا الهاتف فقط",
+"Data on this phone only",
+"Données sur ce téléphone uniquement"
+],
+"زامن دابا": [
+"زامن الآن",
+"Sync now",
+"Synchroniser"
+],
+"خروج من الحساب": [
+"تسجيل الخروج",
+"Sign out",
+"Se déconnecter"
+],
+"ربط مع Google": [
+"الربط مع Google",
+"Link with Google",
+"Lier avec Google"
+],
+"باش ما يضيع والو وتلقاه ف كل تيليفون": [
+"حتى لا يضيع شيء وتجده في كل هاتف",
+"So nothing gets lost and it's on every phone",
+"Pour ne rien perdre et tout retrouver sur chaque téléphone"
+],
+"مشعلة": [
+"مفعّلة",
+"On",
+"Activées"
+],
+"مطفية": [
+"معطّلة",
+"Off",
+"Désactivées"
+],
+"الحساب": [
+"الحساب",
+"Account",
+"Compte"
+],
+"القفل بالرمز": [
+"القفل بالرمز",
+"PIN lock",
+"Verrouillage par code"
+],
+"4 أرقام، غير ف هاد التيليفون": [
+"4 أرقام، في هذا الهاتف فقط",
+"4 digits, this phone only",
+"4 chiffres, sur ce téléphone uniquement"
+],
+"الشكل": [
+"المظهر",
+"Appearance",
+"Apparence"
+],
+"الوضع": [
+"الوضع",
+"Mode",
+"Mode"
+],
+"تلقائي": [
+"تلقائي",
+"Auto",
+"Auto"
+],
+"فاتح": [
+"فاتح",
+"Light",
+"Clair"
+],
+"داكن": [
+"داكن",
+"Dark",
+"Sombre"
+],
+"اللغة": [
+"اللغة",
+"Language",
+"Langue"
+],
+"خاص بدين": [
+"خاص بدين",
+"Dayn only",
+"Propre à Dayn"
+],
+"العملة الأساسية": [
+"العملة الأساسية",
+"Main currency",
+"Devise principale"
+],
+"الوضع الإسلامي": [
+"الوضع الإسلامي",
+"Islamic mode",
+"Mode islamique"
+],
+"الدعاء، الاستغفار، الشاهد، الوصية، الزكاة، المسامحة، النظرة إلى ميسرة": [
+"الدعاء، الاستغفار، الشاهد، الوصية، الزكاة، المسامحة، النظرة إلى ميسرة",
+"Du'a, istighfar, witness, will, zakat, forgiving, grace period",
+"Invocations, istighfar, témoin, testament, zakat, pardon, délai de grâce"
+],
+"آيات وأحاديث ف التطبيق": [
+"آيات وأحاديث في التطبيق",
+"Verses and hadith in the app",
+"Versets et hadiths dans l'appli"
+],
+"ملي تزيد، تخلص، تسامح، تزكي…": [
+"عند الإضافة، السداد، المسامحة، الزكاة…",
+"When adding, paying, forgiving, zakat…",
+"À l'ajout, au paiement, au pardon, à la zakat…"
+],
+"حديث ف شاشة الترحيب": [
+"حديث في شاشة الترحيب",
+"Hadith on the welcome screen",
+"Hadith sur l'écran d'accueil"
+],
+"بيّن الديون الطويلة فالحساب": [
+"أظهر الديون المؤجلة في الحساب",
+"Show long-term debts in totals",
+"Afficher les dettes à long terme dans les totaux"
+],
+"بابا، خويا… \"حتى من بعد\"": [
+"الأب، الأخ… «مؤجَّل»",
+"Father, brother… “long-term”",
+"Père, frère… « à long terme »"
+],
+"البيزنسات ديالي": [
+"أنشطتي",
+"My businesses",
+"Mes business"
+],
+"بيزنس جديد…": [
+"نشاط جديد…",
+"New business…",
+"Nouveau business…"
+],
+"نسخة احتياطية (JSON)": [
+"نسخة احتياطية (JSON)",
+"Backup (JSON)",
+"Sauvegarde (JSON)"
+],
+"كتنسخ كل البيانات": [
+"تنسخ كل البيانات",
+"Copies all your data",
+"Copie toutes vos données"
+],
+"تصدير Excel (CSV)": [
+"تصدير Excel (CSV)",
+"Export to Excel (CSV)",
+"Exporter vers Excel (CSV)"
+],
+"رجع نسخة احتياطية": [
+"استرجاع نسخة احتياطية",
+"Restore a backup",
+"Restaurer une sauvegarde"
+],
+"تطبيقاتي": [
+"تطبيقاتي",
+"My apps",
+"Mes applis"
+],
+"مفتوح": [
+"مفتوح",
+"Open",
+"Ouvert"
+],
+"حلّ": [
+"افتح",
+"Open",
+"Ouvrir"
+],
+"الربط مع حب": [
+"الربط مع حب",
+"Link with Hob",
+"Lien avec Hob"
+],
+"{n} مربوطة · الديون بيناتكم كتبان ف حب": [
+"{n} مرتبطة · الديون بينكما تظهر في حب",
+"{n} linked · your debts show in Hob",
+"{n} liée · vos dettes apparaissent dans Hob"
+],
+"ختار {n} ف صفحة الناس باش تربطها": [
+"اختر {n} في صفحة الناس لربطها",
+"Pick {n} on the People page to link",
+"Choisissez {n} dans Personnes pour lier"
+],
+"حول": [
+"حول",
+"About",
+"À propos"
+],
+"راسلنا": [
+"راسلنا",
+"Contact us",
+"Nous écrire"
+],
+"الإصدار": [
+"الإصدار",
+"Version",
+"Version"
+],
+"زيد التطبيق للشاشة": [
+"أضف التطبيق للشاشة",
+"Add the app to your home screen",
+"Ajouter l'appli à l'écran d'accueil"
+],
+"ف Safari: زر المشاركة ← زيد للشاشة الرئيسية": [
+"في Safari: زر المشاركة ← أضف إلى الشاشة الرئيسية",
+"In Safari: Share button → Add to Home Screen",
+"Dans Safari : bouton Partager → Sur l'écran d'accueil"
+],
+"سجل شكون عندك عندو وشكون عندو عندك، شخصي ولا بيزنس. دخل بحساب Google باش يبقاو محفوظين حتى إلا بدلتي التيليفون.": [
+"سجّل من يدين لك ومن تدين له، شخصيًا أو في العمل. ادخل بحساب Google لتبقى محفوظة حتى إن غيّرت الهاتف.",
+"Track who owes you and whom you owe, personal or business. Sign in with Google so it's saved even if you change phones.",
+"Notez qui vous doit et à qui vous devez, perso ou business. Connectez-vous avec Google pour tout garder même en changeant de téléphone."
+],
+"كمل بـ Google": [
+"المتابعة بـ Google",
+"Continue with Google",
+"Continuer avec Google"
+],
+"كمل بلا حساب (غير ف هاد التيليفون)": [
+"المتابعة بلا حساب (في هذا الهاتف فقط)",
+"Continue without an account (this phone only)",
+"Continuer sans compte (ce téléphone uniquement)"
+],
+"زيد دين": [
+"أضف دينًا",
+"Add a debt",
+"Ajouter une dette"
+],
+"السلام عليكم {n}، بغيت غير نفكرك بـ {a}{due}. إلا عندك شي ظرف قولها ليا بلا حرج. الله يخليك.": [
+"السلام عليكم {n}، أردت فقط أن أذكّرك بـ {a}{due}. إن كان لديك ظرف فأخبرني دون حرج. جزاك الله خيرًا.",
+"Assalamu alaikum {n}, just a gentle reminder about {a}{due}. If something's come up, tell me, no problem at all. Thank you.",
+"Assalamou alaykoum {n}, juste un petit rappel pour {a}{due}. Si tu as un souci, dis-le-moi sans gêne. Merci."
+],
+" لي كان الأجل ديالها {d}": [
+" الذي كان أجله {d}",
+" that was due {d}",
+" qui était dû le {d}"
+],
+"السلام عليكم {n}، ما نسيتش {a} لي عندك عليا. إن شاء الله نرجعهم ليك {w}. الله يجازيك على الصبر.": [
+"السلام عليكم {n}، لم أنسَ {a} التي لك عندي. إن شاء الله أردّها لك {w}. جزاك الله خيرًا على صبرك.",
+"Assalamu alaikum {n}, I haven't forgotten the {a} I owe you. Insha'Allah I'll pay you back {w}. Thank you for your patience.",
+"Assalamou alaykoum {n}, je n'ai pas oublié les {a} que je te dois. Inch'Allah je te rembourse {w}. Merci pour ta patience."
+],
+"قبل {d}": [
+"قبل {d}",
+"before {d}",
+"avant le {d}"
+],
+"ف أقرب وقت": [
+"في أقرب وقت",
+"as soon as possible",
+"dès que possible"
+],
+"أنا": [
+"أنا",
+"Me",
+"Moi"
+],
+"عند {n}": [
+"عند {n}",
+"{n} owes",
+"{n} doit"
+],
+"عندي لـ {n}": [
+"عليّ لـ {n}",
+"I owe {n}",
+"Je dois à {n}"
+],
+"مؤرشف": [
+"مؤرشف",
+"Archived",
+"Archivé"
+],
+"النوع": [
+"النوع",
+"Type",
+"Type"
+],
+"بلا أجل": [
+"بلا أجل",
+"No due date",
+"Sans échéance"
+],
+"القسط": [
+"القسط",
+"Installment",
+"Mensualité"
+],
+"{a} ف الشهر · باقي {n} أقساط": [
+"{a} في الشهر · بقي {n} أقساط",
+"{a} a month · {n} installments left",
+"{a} par mois · reste {n} mensualités"
+],
+"القسط الجاي": [
+"القسط القادم",
+"Next installment",
+"Prochaine mensualité"
+],
+"إلا {n} محتاج، عطيه مهلة.": [
+"إن كان {n} محتاجًا، فأمهله.",
+"If {n} is in need, give them more time.",
+"Si {n} est dans le besoin, accordez-lui un délai."
+],
+"سيمانة": [
+"أسبوع",
+"1 week",
+"1 semaine"
+],
+"شهر": [
+"شهر",
+"1 month",
+"1 mois"
+],
+"رجع ليك شي حاجة؟": [
+"هل ردّ لك شيئًا؟",
+"Did they pay you something?",
+"Vous a-t-il rendu quelque chose ?"
+],
+"خلصتي شي حاجة؟": [
+"هل سدّدت شيئًا؟",
+"Did you pay something?",
+"Avez-vous payé quelque chose ?"
+],
+"كلشي": [
+"الكل",
+"Everything",
+"Tout"
+],
+"سجل الخلصة": [
+"سجّل الدفعة",
+"Record payment",
+"Enregistrer le paiement"
+],
+"مسح الخلصة": [
+"حذف الدفعة",
+"Delete payment",
+"Supprimer le paiement"
+],
+"صورة الوصل": [
+"صورة الوصل",
+"Receipt photo",
+"Photo du reçu"
+],
+"شوف الصورة": [
+"عرض الصورة",
+"View photo",
+"Voir la photo"
+],
+"زيد صورة": [
+"أضف صورة",
+"Add photo",
+"Ajouter une photo"
+],
+"فكرو بلطف": [
+"ذكّره بلطف",
+"Remind gently",
+"Rappeler gentiment"
+],
+"طمنو": [
+"طمئِنه",
+"Reassure them",
+"Le rassurer"
+],
+"زيد النمرة": [
+"أضف الرقم",
+"Add number",
+"Ajouter le numéro"
+],
+"نسخ الرسالة": [
+"نسخ الرسالة",
+"Copy message",
+"Copier le message"
+],
+"عقد الدين": [
+"عقد الدين",
+"Debt contract",
+"Contrat de dette"
+],
+"سامح (صدقة)": [
+"سامِح (صدقة)",
+"Forgive (sadaqa)",
+"Pardonner (sadaqa)"
+],
+"تقدر تسامح فكلشي ولا ف جزء.": [
+"يمكنك أن تسامح في الكل أو في جزء.",
+"You can forgive all of it or part of it.",
+"Vous pouvez pardonner tout ou une partie."
+],
+"عقد دين": [
+"عقد دين",
+"Debt contract",
+"Contrat de dette"
+],
+"أقر أنا {b} أنني اقترضت من {l} مبلغ {a} بتاريخ {d}، على أن أرده {due}{inst}.": [
+"أقر أنا {b} أنني اقترضت من {l} مبلغ {a} بتاريخ {d}، على أن أرده {due}{inst}.",
+"I, {b}, acknowledge that I borrowed {a} from {l} on {d}, and will repay it {due}{inst}.",
+"Je soussigné(e) {b} reconnais avoir emprunté {a} à {l} le {d}, et m'engage à le rembourser {due}{inst}."
+],
+"عند الميسرة": [
+"عند الميسرة",
+"when I am able",
+"dès que je le pourrai"
+],
+"، بأقساط شهرية قدرها {a}": [
+"، بأقساط شهرية قدرها {a}",
+", in monthly installments of {a}",
+", par mensualités de {a}"
+],
+"التوقيع": [
+"التوقيع",
+"Signature",
+"Signature"
+],
+"بارطاجي العقد ف واتساب": [
+"شارك العقد عبر واتساب",
+"Share the contract on WhatsApp",
+"Partager le contrat sur WhatsApp"
+],
+"بدل": [
+"تعديل",
+"Edit",
+"Modifier"
+],
+"رجعو من الأرشيف": [
+"أرجعه من الأرشيف",
+"Restore from archive",
+"Sortir des archives"
+],
+"أرشيف": [
+"أرشفة",
+"Archive",
+"Archiver"
+],
+"متأكد؟ ضغط مرة أخرى باش يتمسح": [
+"متأكد؟ اضغط مرة أخرى للحذف",
+"Sure? Tap again to delete",
+"Sûr ? Touchez encore pour supprimer"
+],
+"مسح الدين": [
+"حذف الدين",
+"Delete debt",
+"Supprimer la dette"
+],
+"كل المعاملات مع {n}": [
+"كل المعاملات مع {n}",
+"All transactions with {n}",
+"Toutes les transactions avec {n}"
+],
+"خاصو يرجع ليك": [
+"يجب أن يردّ لك",
+"Should pay you back",
+"Doit vous rendre"
+],
+"خاصك ترجع ليه": [
+"يجب أن تردّ له",
+"You should pay back",
+"Vous devez lui rendre"
+],
+"قسط": [
+"قسط",
+"Installment",
+"Mensualité"
+],
+"هاد السيمانة": [
+"هذا الأسبوع",
+"This week",
+"Cette semaine"
+],
+"هاد الشهر": [
+"هذا الشهر",
+"This month",
+"Ce mois-ci"
+],
+"تذكير": [
+"تذكير",
+"Reminder",
+"Rappel"
+],
+"دعاء اليوم مازال ما قريتيهش": [
+"لم تقرأ دعاء اليوم بعد",
+"You haven't read today's du'a yet",
+"Vous n'avez pas encore lu l'invocation du jour"
+],
+"ما كاين والو. نهارك مبروك.": [
+"لا شيء. يومك مبارك.",
+"Nothing. Have a blessed day.",
+"Rien. Bonne journée, qu'elle soit bénie."
+],
+"شعل الإشعارات باش يوصلوك حتى والتطبيق مسدود": [
+"فعّل التنبيهات لتصلك حتى والتطبيق مغلق",
+"Turn on notifications to get them even when the app is closed",
+"Activez les notifications pour les recevoir même app fermée"
+],
+"بدل الدين": [
+"تعديل الدين",
+"Edit debt",
+"Modifier la dette"
+],
+"دين جديد": [
+"دين جديد",
+"New debt",
+"Nouvelle dette"
+],
+"قول ولا كتب: سلفت لحمزة 200 درهم": [
+"قل أو اكتب: أقرضت حمزة 200 درهم",
+"Say or type: lent Hamza 200 MAD",
+"Dites ou tapez : prêté 200 MAD à Hamza"
+],
+"قول بالصوت": [
+"قل بالصوت",
+"Speak",
+"Dicter"
+],
+"الدين ديال شكون؟": [
+"الدين لمن؟",
+"Whose debt?",
+"Dette de qui ?"
+],
+"نوع المعاملة": [
+"نوع المعاملة",
+"Transaction type",
+"Type de transaction"
+],
+"شكون؟": [
+"من؟",
+"Who?",
+"Qui ?"
+],
+"التيليفون (اختياري)": [
+"الهاتف (اختياري)",
+"Phone (optional)",
+"Téléphone (facultatif)"
+],
+"فأي لائحة؟": [
+"في أي قائمة؟",
+"Which list?",
+"Quelle liste ?"
+],
+"العملة": [
+"العملة",
+"Currency",
+"Devise"
+],
+"خيارات أخرى (الأجل، القسط، الأهمية، الشاهد…)": [
+"خيارات أخرى (الأجل، القسط، الأهمية، الشاهد…)",
+"More options (due date, installment, priority, witness…)",
+"Plus d'options (échéance, mensualité, priorité, témoin…)"
+],
+"قسط كل شهر (اختياري)": [
+"قسط كل شهر (اختياري)",
+"Monthly installment (optional)",
+"Mensualité (facultatif)"
+],
+"إمتى غادي يتخلص؟": [
+"متى سيُسدَّد؟",
+"When will it be paid?",
+"Quand sera-t-elle payée ?"
+],
+"تيليفون الشاهد": [
+"هاتف الشاهد",
+"Witness phone",
+"Téléphone du témoin"
+],
+"سجل التبديل": [
+"حفظ التعديل",
+"Save changes",
+"Enregistrer"
+],
+"نسخ": [
+"نسخ",
+"Copy",
+"Copier"
+],
+"شكرا على دعمك": [
+"شكرًا على دعمك",
+"Thank you for your support",
+"Merci pour votre soutien"
+],
+"اختار الطريقة لي ساهلة عليك": [
+"اختر الطريقة الأسهل عليك",
+"Pick the easiest way for you",
+"Choisissez le moyen le plus simple"
+],
+"شحال بغيتي": [
+"كم تريد",
+"How much",
+"Combien"
+],
+"تحويل بنكي (RIB)": [
+"تحويل بنكي (RIB)",
+"Bank transfer (RIB)",
+"Virement bancaire (RIB)"
+],
+"زبناء CIH: رقم الحساب": [
+"زبناء CIH: رقم الحساب",
+"CIH customers: account number",
+"Clients CIH : numéro de compte"
+],
+"طرق أخرى": [
+"طرق أخرى",
+"Other ways",
+"Autres moyens"
+],
+"نفس النافذة فميقات، دين، وحب": [
+"نفس النافذة في ميقات ودين وحب",
+"The same window in Miqat, Dayn and Hob",
+"La même fenêtre dans Miqat, Dayn et Hob"
+],
+"ما عليك والو. الحمد لله.": [
+"ليس عليك شيء. الحمد لله.",
+"You owe nothing. Alhamdulillah.",
+"Vous ne devez rien. Alhamdoulillah."
+],
+"زيد المدخول باش نحسبو.": [
+"أضف الدخل لنحسب.",
+"Add your income so we can calculate.",
+"Ajoutez votre revenu pour calculer."
+],
+"الأسرع": [
+"الأسرع",
+"Fastest",
+"Le plus rapide"
+],
+"تكون بلا ديون ف": [
+"تتخلص من الديون في",
+"Debt-free in",
+"Sans dettes en"
+],
+"{n} شهور": [
+"{n} أشهر",
+"{n} months",
+"{n} mois"
+],
+"بهاد المبلغ غادي تطول بزاف. زيد شوية ف الشهر.": [
+"بهذا المبلغ ستطول المدة كثيرًا. زد قليلًا في الشهر.",
+"At this amount it will take very long. Add a little each month.",
+"Avec ce montant, ce sera très long. Ajoutez un peu chaque mois."
+],
+"الصغير هو الأول": [
+"الأصغر أولًا",
+"Smallest first",
+"Le plus petit d'abord"
+],
+"كتخلص الديون الصغار بالزربة، كيعطيك الحماس.": [
+"تسدّد الديون الصغيرة بسرعة، فيعطيك ذلك حماسًا.",
+"Small debts get paid fast, which keeps you motivated.",
+"Les petites dettes partent vite, ça motive."
+],
+"كتبدا بالمستعجل ولي الأجل ديالو قريب.": [
+"تبدأ بالمستعجل والأقرب أجلًا.",
+"Starts with the urgent ones and the nearest due dates.",
+"Commence par les urgentes et les échéances proches."
+],
+"الديون \"حتى من بعد\" ما داخلينش ف الخطة.": [
+"الديون المؤجلة غير داخلة في الخطة.",
+"Long-term debts aren't in the plan.",
+"Les dettes à long terme ne sont pas dans le plan."
+],
+"المجموع لي فيه الزكاة": [
+"المجموع الخاضع للزكاة",
+"Total subject to zakat",
+"Total soumis à la zakat"
+],
+"النصاب (85 غرام ذهب)": [
+"النصاب (85 غرام ذهب)",
+"Nisab (85 g of gold)",
+"Nisab (85 g d'or)"
+],
+"كتب ثمن غرام الذهب باش نعرفو النصاب.": [
+"اكتب ثمن غرام الذهب لنعرف النصاب.",
+"Enter the gold price per gram to find the nisab.",
+"Saisissez le prix du gramme d'or pour connaître le nisab."
+],
+"إلا داز عليها عام هجري.": [
+"إن حال عليها حول هجري.",
+"If a full lunar year has passed on it.",
+"Si une année lunaire complète est passée dessus."
+],
+"ما وصلتيش للنصاب، ما عليك زكاة.": [
+"لم تبلغ النصاب، لا زكاة عليك.",
+"Below the nisab, no zakat due.",
+"En dessous du nisab, pas de zakat."
+],
+"الميكرو ما خدامش هنا. كتب الجملة.": [
+"الميكروفون لا يعمل هنا. اكتب الجملة.",
+"The mic doesn't work here. Type the sentence.",
+"Le micro ne marche pas ici. Tapez la phrase."
+],
+"تكلم دابا…": [
+"تكلّم الآن…",
+"Speak now…",
+"Parlez maintenant…"
+],
+"عمرت ليك الخانات": [
+"ملأت لك الخانات",
+"Fields filled in",
+"Champs remplis"
+],
+"ما فهمتش مزيان، كمل بيدك": [
+"لم أفهم جيدًا، أكمل بيدك",
+"Didn't quite get it, finish by hand",
+"Pas bien compris, complétez à la main"
+],
+"ما سمعتش. عاود": [
+"لم أسمع. أعد",
+"Didn't hear. Try again",
+"Je n'ai pas entendu. Réessayez"
+],
+"هاد التيليفون ما كيعطيش الكونطاكت. كتب السمية بيدك.": [
+"هذا الهاتف لا يعطي جهات الاتصال. اكتب الاسم بيدك.",
+"This phone doesn't share contacts. Type the name.",
+"Ce téléphone ne donne pas accès aux contacts. Tapez le nom."
+],
+"كنسجل الصورة…": [
+"جارٍ حفظ الصورة…",
+"Saving photo…",
+"Enregistrement de la photo…"
+],
+"ما قدرتش نقرا هاد الصورة": [
+"تعذّرت قراءة هذه الصورة",
+"Couldn't read this photo",
+"Impossible de lire cette photo"
+],
+"ما بقاتش البلاصة ف التيليفون": [
+"لا توجد مساحة في الهاتف",
+"No space left on the phone",
+"Plus d'espace sur le téléphone"
+],
+"تزادت الصورة": [
+"أُضيفت الصورة",
+"Photo added",
+"Photo ajoutée"
+],
+"الصورة ما كايناش ف هاد التيليفون": [
+"الصورة غير موجودة في هذا الهاتف",
+"The photo isn't on this phone",
+"La photo n'est pas sur ce téléphone"
+],
+"دخل الرمز": [
+"أدخل الرمز",
+"Enter PIN",
+"Saisissez le code"
+],
+"ختار رمز من 4 أرقام": [
+"اختر رمزًا من 4 أرقام",
+"Choose a 4-digit PIN",
+"Choisissez un code à 4 chiffres"
+],
+"عاود الرمز": [
+"أعد الرمز",
+"Repeat PIN",
+"Répétez le code"
+],
+"رجع": [
+"رجوع",
+"Back",
+"Retour"
+],
+"القفل خدام": [
+"القفل مفعّل",
+"Lock is on",
+"Verrouillage activé"
+],
+"الرمزين ماشي بحال بحال": [
+"الرمزان غير متطابقين",
+"PINs don't match",
+"Les codes ne correspondent pas"
+],
+"الشخص": [
+"الشخص",
+"Person",
+"Personne"
+],
+"رجعو {n} ديون": [
+"استُرجعت {n} ديون",
+"{n} debts restored",
+"{n} dettes restaurées"
+],
+"هاد الملف ماشي نسخة ديال دين": [
+"هذا الملف ليس نسخة من دين",
+"This file isn't a Dayn backup",
+"Ce fichier n'est pas une sauvegarde Dayn"
+],
+"ما تزامنش: {n}": [
+"فشلت المزامنة: {n}",
+"Sync failed: {n}",
+"Échec de synchro : {n}"
+],
+"المزامنة ما مشعلاش": [
+"المزامنة غير مفعّلة",
+"Sync isn't set up",
+"Synchro non configurée"
+],
+"كاينين {n} تبديلات ما تزامنوش.": [
+"هناك {n} تعديلات لم تُزامَن.",
+"{n} changes aren't synced yet.",
+"{n} modifications ne sont pas synchronisées."
+],
+"زامن قبل ما تخرج.": [
+"زامن قبل أن تخرج.",
+"Sync before signing out.",
+"Synchronisez avant de vous déconnecter."
+],
+"البيانات كتبقى ف الحساب، وكتتمسح من هاد التيليفون.": [
+"تبقى البيانات في الحساب، وتُحذف من هذا الهاتف.",
+"Your data stays in the account and is removed from this phone.",
+"Les données restent dans le compte et sont effacées de ce téléphone."
+],
+"خرج": [
+"خروج",
+"Sign out",
+"Déconnexion"
+],
+"القفل طفا": [
+"أُلغي القفل",
+"Lock turned off",
+"Verrouillage désactivé"
+],
+"كتب المبلغ": [
+"اكتب المبلغ",
+"Enter the amount",
+"Saisissez le montant"
+],
+"رجعو ليك فلوسك كاملين. الحمد لله": [
+"استرجعت مالك كاملًا. الحمد لله",
+"You got all your money back. Alhamdulillah",
+"Vous avez tout récupéré. Alhamdoulillah"
+],
+"خلصتي الدين كامل. الله يبارك": [
+"سدّدت الدين كاملًا. بارك الله فيك",
+"You paid the debt in full. Barakallahu fik",
+"Dette entièrement payée. Barakallahou fik"
+],
+"تسجلات الخلصة": [
+"سُجّلت الدفعة",
+"Payment recorded",
+"Paiement enregistré"
+],
+"تمسحات": [
+"حُذفت",
+"Deleted",
+"Supprimé"
+],
+"الأجل الجديد: {d}": [
+"الأجل الجديد: {d}",
+"New due date: {d}",
+"Nouvelle échéance : {d}"
+],
+"الله يجعلها ف ميزان حسناتك": [
+"جعلها الله في ميزان حسناتك",
+"May Allah count it among your good deeds",
+"Qu'Allah l'inscrive dans vos bonnes actions"
+],
+"تأرشف": [
+"أُرشف",
+"Archived",
+"Archivée"
+],
+"رجع من الأرشيف": [
+"أُرجع من الأرشيف",
+"Restored from archive",
+"Sortie des archives"
+],
+"تمسح الدين": [
+"حُذف الدين",
+"Debt deleted",
+"Dette supprimée"
+],
+"تنسخ": [
+"نُسخ",
+"Copied",
+"Copié"
+],
+"ما تنسخش، نسخها بيدك": [
+"لم يُنسخ، انسخه بيدك",
+"Couldn't copy, copy it by hand",
+"Copie impossible, copiez à la main"
+],
+"تربطات مع حب": [
+"رُبطت مع حب",
+"Linked with Hob",
+"Lié avec Hob"
+],
+"تقبل الله": [
+"تقبّل الله",
+"May Allah accept it",
+"Qu'Allah l'accepte"
+],
+"كملتي 100 اليوم. تقبل الله": [
+"أكملت 100 اليوم. تقبّل الله",
+"You've done 100 today. May Allah accept it",
+"Vous avez fait 100 aujourd'hui. Qu'Allah l'accepte"
+],
+"سمية البيزنس (مثلا: المحل، الفريلانس…)": [
+"اسم النشاط (مثلًا: المحل، العمل الحر…)",
+"Business name (e.g. the shop, freelance…)",
+"Nom du business (ex. : la boutique, freelance…)"
+],
+"تزاد {n}": [
+"أُضيف {n}",
+"{n} added",
+"{n} ajouté"
+],
+"كتب السمية": [
+"اكتب الاسم",
+"Enter a name",
+"Saisissez un nom"
+],
+"هاد السمية كاينة": [
+"هذا الاسم موجود",
+"This name already exists",
+"Ce nom existe déjà"
+],
+"تسجل": [
+"حُفظ",
+"Saved",
+"Enregistré"
+],
+"تمسح": [
+"حُذف",
+"Deleted",
+"Supprimé"
+],
+"كتب السمية والثمن": [
+"اكتب الاسم والثمن",
+"Enter the name and price",
+"Saisissez le nom et le prix"
+],
+"كتب المبلغ والسميات": [
+"اكتب المبلغ والأسماء",
+"Enter the amount and names",
+"Saisissez le montant et les noms"
+],
+"تزادو {n} ديون، {a} لكل واحد": [
+"أُضيفت {n} ديون، {a} لكل واحد",
+"{n} debts added, {a} each",
+"{n} dettes ajoutées, {a} chacune"
+],
+"قبل الإشعارات من الإعدادات ديال التيليفون": [
+"اسمح بالتنبيهات من إعدادات الهاتف",
+"Allow notifications in the phone settings",
+"Autorisez les notifications dans les réglages du téléphone"
+],
+"الإشعارات مشعلة": [
+"التنبيهات مفعّلة",
+"Notifications on",
+"Notifications activées"
+],
+"الإشعارات مطفية": [
+"التنبيهات معطّلة",
+"Notifications off",
+"Notifications désactivées"
+],
+"ولى ف {n}": [
+"أصبح في {n}",
+"Moved to {n}",
+"Déplacé vers {n}"
+],
+"تبدّل": [
+"تغيّر",
+"Changed",
+"Modifié"
+],
+"تسجل التبديل": [
+"حُفظ التعديل",
+"Changes saved",
+"Modifications enregistrées"
+],
+"تزاد الدين": [
+"أُضيف الدين",
+"Debt added",
+"Dette ajoutée"
+],
+"تبدل المبلغ": [
+"تغيّر المبلغ",
+"Amount changed",
+"Montant modifié"
+],
+"وصلتي! {n}": [
+"وصلت! {n}",
+"You made it! {n}",
+"Objectif atteint ! {n}"
+],
+"ديونك مرتبة، وبالك مرتاح": [
+"ديونك مرتّبة، وبالك مرتاح",
+"Your debts in order, your mind at ease",
+"Vos dettes en ordre, l'esprit tranquille"
+],
+"العائلة": [
+"العائلة",
+"Family",
+"Famille"
+],
+"المقربين": [
+"المقرّبون",
+"Close ones",
+"Proches"
+],
+"الصحاب": [
+"الأصدقاء",
+"Friends",
+"Amis"
+],
+"آخرين": [
+"آخرون",
+"Others",
+"Autres"
+],
+"سلفتو": [
+"أقرضته",
+"I lent them",
+"Je lui ai prêté"
+],
+"خدمت ليه · مازال ما خلصني": [
+"عملت له · لم يدفع بعد",
+"I worked for them · not paid yet",
+"J'ai travaillé pour lui · pas encore payé"
+],
+"شرا مني بالكريدي": [
+"اشترى مني بالدَّين",
+"Bought from me on credit",
+"M'a acheté à crédit"
+],
+"خلصت عليه فاتورة": [
+"دفعت عنه فاتورة",
+"I paid a bill for them",
+"J'ai payé une facture pour lui"
+],
+"عندو ليا شي حاجة": [
+"له عندي شيء",
+"They owe me something",
+"Il me doit quelque chose"
+],
+"تسلفت منو": [
+"اقترضت منه",
+"I borrowed from them",
+"Je lui ai emprunté"
+],
+"خدم ليا · مازال ما خلصتو": [
+"عمل لي · لم أدفع له بعد",
+"They worked for me · not paid yet",
+"Il a travaillé pour moi · pas encore payé"
+],
+"شريت منو بالكريدي": [
+"اشتريت منه بالدَّين",
+"I bought from them on credit",
+"Je lui ai acheté à crédit"
+],
+"خلص عليا فاتورة": [
+"دفع عني فاتورة",
+"They paid a bill for me",
+"Il a payé une facture pour moi"
+],
+"عندي ليه شي حاجة": [
+"لي عنده شيء",
+"I owe them something",
+"Je lui dois quelque chose"
+],
+"مستعجل": [
+"مستعجل",
+"Urgent",
+"Urgent"
+],
+"عادي": [
+"عادي",
+"Normal",
+"Normal"
+],
+"ماشي مزروب": [
+"غير مستعجل",
+"Not urgent",
+"Pas urgent"
+],
+"غادي يخلص": [
+"سيسدّد",
+"Will pay",
+"Va payer"
+],
+"غادي يتماطل": [
+"سيماطل",
+"Will delay",
+"Va traîner"
+],
+"ما متيقنش": [
+"غير متأكد",
+"Not sure",
+"Pas sûr"
+],
+"صعيب يرجع": [
+"صعب الاسترجاع",
+"Hard to recover",
+"Difficile à récupérer"
+],
+"خاصو يتخلص دغيا": [
+"يجب أن يُسدَّد بسرعة",
+"Needs paying quickly",
+"À payer rapidement"
+],
+"فوقتو العادي": [
+"في وقته العادي",
+"On its normal schedule",
+"Dans les délais normaux"
+],
+"ماشي مزروب عليه": [
+"ليس مستعجلًا",
+"No rush",
+"Pas pressé"
+],
+"محفوظ": [
+"محفوظ",
+"Saved",
+"Enregistré"
+],
+"كيتزامن…": [
+"جارٍ المزامنة…",
+"Syncing…",
+"Synchronisation…"
+],
+"ما تزامنش": [
+"فشلت المزامنة",
+"Sync failed",
+"Échec de synchro"
+],
+"بلا أنترنيت": [
+"بلا إنترنت",
+"Offline",
+"Hors ligne"
+],
+"سورة البقرة": [
+"سورة البقرة",
+"Surah Al-Baqarah",
+"Sourate Al-Baqara"
+],
+"سورة التوبة": [
+"سورة التوبة",
+"Surah At-Tawbah",
+"Sourate At-Tawba"
+],
+"سورة النور": [
+"سورة النور",
+"Surah An-Nur",
+"Sourate An-Nour"
+],
+"سورة إبراهيم": [
+"سورة إبراهيم",
+"Surah Ibrahim",
+"Sourate Ibrahim"
+],
+"الخلصة": [
+"الراتب",
+"Salary",
+"Salaire"
+],
+"خدمة جانبية": [
+"عمل جانبي",
+"Side job",
+"Petit boulot"
+],
+"هدية": [
+"هدية",
+"Gift",
+"Cadeau"
+],
+"أخرى": [
+"أخرى",
+"Other",
+"Autre"
+],
+"الكرا": [
+"الكراء",
+"Rent",
+"Loyer"
+],
+"الماكلة": [
+"الطعام",
+"Food",
+"Alimentation"
+],
+"الضو والما": [
+"الكهرباء والماء",
+"Electricity and water",
+"Eau et électricité"
+],
+"الطوموبيل": [
+"السيارة",
+"Car",
+"Voiture"
+],
+"الصحة": [
+"الصحة",
+"Health",
+"Santé"
+],
+"القراية": [
+"الدراسة",
+"Education",
+"Études"
+],
+"اللبسة": [
+"الملابس",
+"Clothes",
+"Vêtements"
+],
+"الخرجات": [
+"الخرجات",
+"Outings",
+"Sorties"
+],
+"الدين": [
+"الدين",
+"Debts",
+"Dettes"
+],
+"البقرة": [
+"البقرة",
+"Al-Baqarah",
+"Al-Baqara"
+],
+"التوبة": [
+"التوبة",
+"At-Tawbah",
+"At-Tawba"
+],
+"البخاري": [
+"البخاري",
+"al-Bukhari",
+"al-Boukhari"
+],
+"الترمذي": [
+"الترمذي",
+"at-Tirmidhi",
+"at-Tirmidhi"
+],
+"مسلم": [
+"مسلم",
+"Muslim",
+"Mouslim"
+],
+"النور": [
+"النور",
+"An-Nur",
+"An-Nour"
+],
+"إبراهيم": [
+"إبراهيم",
+"Ibrahim",
+"Ibrahim"
+]
 };
