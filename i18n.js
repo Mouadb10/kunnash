@@ -238,6 +238,7 @@ window.KUNNASH_I18N = {
   n_soon: ['{n} ديون الأجل ديالهم اليوم ولا غدا', '{n} ديون تستحق اليوم أو غدًا', '{n} debts due today or tomorrow'],
   n_late: ['{n} ديون فات الوقت ديالهم', '{n} ديون متأخرة', '{n} debts overdue'],
   n_owes_you: ['{n} عليه ليك {a}', '{n} مدين لك بـ{a}', '{n} owes you {a}'],
+  push_ios: ['فالآيفون: حل دين من Safari، ضغط على ⬆️ مشاركة ← «Add to Home Screen»، حلو من الأيقونة ومن بعد شعل التنبيهات', 'في الآيفون: افتح دين من Safari، اضغط ⬆️ مشاركة ← «Add to Home Screen»، افتحه من الأيقونة ثم فعّل التنبيهات', 'On iPhone: open دين in Safari, tap ⬆️ Share → «Add to Home Screen», open it from the icon, then turn on notifications'],
   n_you_owe: ['عليك لـ {n} {a}', 'عليك لـ{n} {a}', 'You owe {n} {a}'],
   see: ['شوف', 'عرض', 'View'],
   // sync & account
