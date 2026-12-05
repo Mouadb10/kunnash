@@ -5,30 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ypdnhlezyyjcdmtkgera.supabase.co; connect-src 'self' https://ypdnhlezyyjcdmtkgera.supabase.co wss://ypdnhlezyyjcdmtkgera.supabase.co; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>الكنّاش</title>
-<meta name="description" content="الكنّاش: سجّل الديون ديالك، شخصي وبيزنس، ومحفوظين مع حساب Google ديالك.">
-<meta name="theme-color" content="#0B4F4A">
+<title>دين</title>
+<meta name="description" content="دين: الديون ديالك مرتبة، شخصي وبيزنس، ومحفوظين مع حساب Google ديالك.">
+<meta name="theme-color" content="#13295C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="الكنّاش">
+<meta name="apple-mobile-web-app-title" content="دين">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Rubik:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
-<style>
-  html{padding-top:env(safe-area-inset-top,0px)}
-  body{margin:0}
-  [hidden]{display:none!important}
-</style>
+
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg class="sp-ring" viewBox="0 0 100 100"><path d="M20,20h60v60h-60zM50,7.6L92.4,50L50,92.4L7.6,50z" fill="none" stroke="#E9B949" stroke-opacity=".4" stroke-width=".5"/><path d="M30,30h40v40h-40zM50,21.7L78.3,50L50,78.3L21.7,50z" fill="none" stroke="#E9B949" stroke-opacity=".25" stroke-width=".4"/></svg>
+<div class="sp-in"><svg class="sp-mk" viewBox="0 0 100 100"><path class="sp-bill" d="M29 18h42v62l-5.25-4-5.25 4-5.25-4-5.25 4-5.25-4-5.25 4-5.25-4-5.25 4z" fill="#FBF3E0"/><path class="sp-ln l1" d="M37 32h26" stroke="#1B3A78" stroke-width="3.6" stroke-linecap="round"/><path class="sp-ln l2" d="M37 42h26" stroke="#1B3A78" stroke-width="3.6" stroke-linecap="round"/><path class="sp-ln l3" d="M37 52h16" stroke="#1B3A78" stroke-width="3.6" stroke-linecap="round"/><polygon class="sp-star" points="66,56 68.83,59.16 73.07,58.93 72.84,63.17 76,66 72.84,68.83 73.07,73.07 68.83,72.84 66,76 63.17,72.84 58.93,73.07 59.16,68.83 56,66 59.16,63.17 58.93,58.93 63.17,59.16" fill="#E9B949"/></svg>
+<b id="spn">دين</b><small id="spq"></small><em id="sps"></em><span class="sp-dots"><i></i><i></i><i></i></span></div></div>
 <div class="app" id="app"></div>
-<nav class="tabs" aria-label="التنقل" id="tabbar"><div class="tabs-in" id="tabs"></div></nav>
+<nav class="tabs" id="tabs" aria-label="التنقل"></nav>
 <div id="layer"></div>
-<input type="file" id="importFile" accept="application/json,.json">
+<input type="file" id="importFile" hidden accept="application/json,.json">
 <script src="config.js"></script>
 <script src="i18n.js"></script>
 <script src="vendor/supabase.js"></script>
