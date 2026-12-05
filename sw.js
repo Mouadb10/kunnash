@@ -1,7 +1,7 @@
 // Offline cache for the app shell. Bump VERSION on every release so phones pick up the update.
 // User data is NOT stored here (it lives in localStorage + the cloud), so updates never touch it.
-const VERSION = 'kunnash-v13';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'i18n.js', 'config.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
+const VERSION = 'kunnash-v14';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'push.js', 'i18n.js', 'config.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,6 +17,14 @@ self.addEventListener('fetch', e => {
     fetch(e.request, { cache: 'no-cache' }).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
   );
+});
+// push from the server (due-date reminders): always show something, iPhone stops pushes otherwise
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'دين', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: d.tag, data: { open: d.open || './' }
+  }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
